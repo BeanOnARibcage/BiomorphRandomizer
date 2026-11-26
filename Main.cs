@@ -6,11 +6,14 @@ namespace BiomorphRandomizer;
 public class Randomizer : MelonMod {
 	private int updateCounter = 0;
 	
+	private bool enabled = false;
+	
 	public override void OnInitializeMelon() {
 		LoggerInstance.Msg("Randomizer Mod was loaded");
 		Preferences.CreatePreferences();
 		Preferences.LoadPreferences();
 		if (Preferences.Enable.Value) {
+			enabled = true;
 			SessionTools.CreateSession();
 			Patcher.DoThePatching();
 		} else {
@@ -19,7 +22,9 @@ public class Randomizer : MelonMod {
 	}
 	
 	public override void OnDeinitializeMelon() {
-		Patcher.UndoThePatching();
+		if (enabled) {
+			Patcher.UndoThePatching();
+		}
 	}
 	
 	public override void OnUpdate() {

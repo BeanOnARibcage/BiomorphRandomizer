@@ -74,6 +74,28 @@ public static class Biomorphs {
 				shuffleFreeBiomorph("Sorios", "SerializationData_Z01_MindBreak_Sand_08",
 					"SerializationData_Z01_MindBreak_Sand_11");
 				break;
+			case "Z02_15":
+				shuffleFreeBiomorph("Skrasos", "SerializationData_MindBreak_Skrasos_10",
+					"SerializationData_MindBreak_Skrasos_04");
+				break;
+			case "Z02_19":
+				shuffleFreeBiomorph("Skrasos", "SerializationData_MindBreak_Skrasos_04",
+					"SerializationData_MindBreak_Skrasos_10");
+				break;
+			case "Z02_03":
+				shuffleFreeBiomorph("Spyrux", "SerializationData_MindBreak_Sphynx_06",
+					"SerializationData_MindBreak_Sphynx_04");
+				break;
+			case "Z02_20":
+				shuffleFreeBiomorph("Spyrux", "SerializationData_MindBreak_Sphynx_04",
+					"SerializationData_MindBreak_Sphynx_06");
+				shuffleFreeBiomorph("Roltys", "SerializationData_MindBreak_Roltys_27",
+					"SerializationData_MindBreak_Roltys_02");
+				break;
+			case "Z02_13":
+				shuffleFreeBiomorph("Roltys", "SerializationData_MindBreak_Roltys_02",
+					"SerializationData_MindBreak_Roltys_27");
+				break;
 		}
 		return;
 	}
@@ -98,6 +120,9 @@ public static class Biomorphs {
 		createFreeBiomorph("Toroth", "SerializationData_Z01_MindBreak_Toroth_08");
 		createFreeBiomorph("Klerek", "SerializationData_Z01_MindBreak_Telekinesis_08");
 		createFreeBiomorph("Sorios", "SerializationData_Z01_MindBreak_Sand_11");
+		createFreeBiomorph("Skrasos", "SerializationData_MindBreak_Skrasos_04");
+		createFreeBiomorph("Spyrux", "SerializationData_MindBreak_Sphynx_04");
+		createFreeBiomorph("Roltys", "SerializationData_MindBreak_Roltys_27");
 	}
 	
 	private static void createFreeBiomorph(string monsterName, string monsterSerializationData) {
@@ -156,6 +181,9 @@ public static class Biomorphs {
 		monsterNumbers[19] = 2006; // Toroth
 		monsterNumbers[15] = 2009; // Sorios
 		monsterNumbers[8] = 2012; // Klerek
+		monsterNumbers[14] = 2015; // Skrasos
+		monsterNumbers[17] = 2018; // Spyrux
+		monsterNumbers[11] = 2021; // Roltys
 		
 		foreach (KeyValuePair<int, long> pair in monsterNumbers) {
 			testMonster = InventoryHandler.ItemDatabase.BiomorphArsenal[pair.Key];
@@ -225,114 +253,4 @@ public static class Biomorphs {
 		}
 		return reward;
 	}
-	/*
-	public static void TempRemoveBiomorphs(string serializationDataPrefix) {
-		biomorphStorage = new List<int>();
-		string data;
-		for (int i = 1; i <= 25; i++) {
-			data = serializationDataPrefix + i.ToString("D2");
-			if (DialogueLua.GetVariable(data, 0) > 0) {
-				biomorphStorage.Add(i);
-				DialogueLua.SetVariable(data, 0);
-			}
-		}
-	}
-	
-	public static void RestoreBiomorphs(string serializationDataPrefix) {
-		if (biomorphStorage == null) {
-			return;
-		}
-		string data;
-		foreach (int i in biomorphStorage) {
-			data = serializationDataPrefix + i.ToString("D2");
-			DialogueLua.SetVariable(data, 2);
-		}
-		biomorphStorage = null;
-	}
-	*/
-	/*
-	public static void TempRemoveFreeBiomorph(string monsterName) {
-		string variableName = "Archipelago_" + monsterName + "_Any";
-		if (!currentFreeBiomorphs.ContainsKey(monsterName)) {
-			return;
-		}
-		if (!DialogueLua.GetVariable(variableName, false)) {
-			DialogueLua.SetVariable(currentFreeBiomorphs[monsterName], 0);
-		}
-	}
-	
-	public static void RestoreFreeBiomorph(string monsterName) {
-		string variableName = "Archipelago_" + monsterName + "_Any";
-		if (!currentFreeBiomorphs.ContainsKey(monsterName)) {
-			return;
-		}
-		if (!DialogueLua.GetVariable(variableName, false)) {
-			DialogueLua.SetVariable(currentFreeBiomorphs[monsterName], 2);
-		}
-	}
-	*/
 }
-
-// new plan: extend ItemDatabase.BiomorphArsenal with copies of the MonsterData
-// that have copies of the BiomorphRewardData.
-// never mind; it's possible there are parts of the game code that iterate through that list
-// having duplicate copies of each monster wouldn't be a good idea
-
-// [RegisterTypeInIl2Cpp]
-// public class BiomorphRewardHolder : MonoBehaviour {
-// 	public Il2CppReferenceField<Il2CppSystem.Collections.Generic.List<BiomorphRewardData>>
-// 		BiomorphRewardsIl2Cpp;
-	
-// 	[HideFromIl2Cpp]
-// 	public Il2CppSystem.Collections.Generic.List<BiomorphRewardData> BiomorphRewards {
-// 		get {
-// 			Melon<Randomizer>.Logger.Msg("get_BiomorphRewards entered");
-// 			var ret = BiomorphRewardsIl2Cpp.Value;
-// 			Melon<Randomizer>.Logger.Msg("get_BiomorphRewards exit");
-// 			return ret;
-// 		} set {
-// 			Melon<Randomizer>.Logger.Msg("set_BiomorphRewards entered");
-// 			BiomorphRewardsIl2Cpp.Value = value;
-// 			Melon<Randomizer>.Logger.Msg("set_BiomorphRewards exit");
-// 		}
-// 	}
-	
-// 	[HideFromIl2Cpp]
-// 	public BiomorphRewardData this[int index] {
-// 		get {
-// 			Melon<Randomizer>.Logger.Msg("indexer get entered");
-// 			BiomorphRewardData ret = BiomorphRewards[index];
-// 			Melon<Randomizer>.Logger.Msg("indexer get exit");
-// 			return ret;
-// 		}
-// 		set {
-// 			Melon<Randomizer>.Logger.Msg("indexer set entered");
-// 			BiomorphRewards[index] = value;
-// 			Melon<Randomizer>.Logger.Msg("indexer set exit");
-// 		}
-// 	}
-	
-// 	[HideFromIl2Cpp]
-// 	public void Add(BiomorphRewardData element) {
-// 		Melon<Randomizer>.Logger.Msg("Add entered");
-// 		BiomorphRewards.Add(element);
-// 		Melon<Randomizer>.Logger.Msg("Add exit");
-// 	}
-	
-// 	[HideFromIl2Cpp]
-// 	public void Clear() {
-// 		Melon<Randomizer>.Logger.Msg("Clear entered");
-// 		BiomorphRewards.Clear();
-// 		Melon<Randomizer>.Logger.Msg("Clear exit");
-// 	}
-	
-// 	[HideFromIl2Cpp]
-// 	public int Count {
-// 		get {
-// 			Melon<Randomizer>.Logger.Msg("get_Count entered");
-// 			int ret = BiomorphRewards.Count;
-// 			Melon<Randomizer>.Logger.Msg("get_Count exit");
-// 			return ret;
-// 		}
-// 	}
-// } 

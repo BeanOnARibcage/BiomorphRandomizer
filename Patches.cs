@@ -168,34 +168,25 @@ public static unsafe class Patcher {
 		hookLU_OBR = new NativeHook<LU_OBRDelegate>(orig, patch);
 		hookLU_OBR.Attach();
 		
-		// MethodInfo save = typeof(WindowsSaveData).GetMethod("CoroutineSave",
-		// 	new Type[] {typeof(string), typeof(string), typeof(Action<int>)});
-		// orig = getOrig(save);
-		// delegateSaveW = SaveToRandomizerFilepath;
-		// patch = gfpfd(delegateSaveW);
-		// hookSaveW = new NativeHook<SaveWDelegate>(orig, patch);
-		// hookSaveW.Attach();
-		
-		// MethodInfo load = typeof(WindowsSaveData).GetMethod("CoroutineLoad",
-		// 	new Type[] {typeof(string), typeof(Action<int, string>)});
-		// orig = getOrig(load);
-		// delegateLoad = LoadFromRandomizerFilepath;
-		// patch = gfpfd(delegateLoad);
-		// hookLoad = new NativeHook<LoadDelegate>(orig, patch);
-		// hookLoad.Attach();
-		
-		// orig = getOrig(typeof(WindowsSaveData), nameof(WindowsSaveData.CoroutineDelete));
-		// delegateDelete = DeleteAtRandomizerFilepath;
-		// patch = gfpfd(delegateDelete);
-		// hookDelete = new NativeHook<DeleteDelegate>(orig, patch);
-		// hookDelete.Attach();
-		
 		MethodInfo filePathGetter = typeof(SaveHandler).GetProperty("SaveFilePath").GetMethod;
 		orig = getOrig(filePathGetter);
 		delegateGetSFP = SubstituteRandomizerFilepath;
 		patch = gfpfd(delegateGetSFP);
 		hookGetSFP = new NativeHook<GetSFPDelegate>(orig, patch);
 		hookGetSFP.Attach();
+		
+		orig = getOrig(typeof(InteractionUnlockAbility), nameof(InteractionUnlockAbility.Start));
+		delegateIUA_S = AfterLoadingCapsule;
+		patch = gfpfd(delegateIUA_S);
+		hookIUA_S = new NativeHook<IUA_SDelegate>(orig, patch);
+		hookIUA_S.Attach();
+		
+		orig = getOrig(typeof(ActionInteractionUnlockAbility),
+			nameof(ActionInteractionUnlockAbility.StartExecution));
+		delegateAIUA_SE = ReplaceCapsuleItem;
+		patch = gfpfd(delegateAIUA_SE);
+		hookAIUA_SE = new NativeHook<AIUA_SEDelegate>(orig, patch);
+		hookAIUA_SE.Attach();
 	}
 	
 	public static void UndoThePatching() {
@@ -221,10 +212,9 @@ public static unsafe class Patcher {
 		hookDefense.Detach();
 		hookPH_OMB.Detach();
 		hookLU_OBR.Detach();
-		// hookSaveW.Detach();
-		// hookLoad.Detach();
-		// hookDelete.Detach();
 		hookGetSFP.Detach();
+		hookIUA_S.Detach();
+		hookAIUA_SE.Detach();
 	}
 	
 	private static IntPtr getOrig(Type type, string method) {
@@ -505,45 +495,6 @@ public static unsafe class Patcher {
 		return hookLU_OBR.Trampoline(instance, monsterData, rewardUnlocked, methodInfo);
 	}
 	
-	// // for WindowsSaveData.CoroutineSave
-	// private delegate IntPtr SaveWDelegate(IntPtr instance, IntPtr bytes, IntPtr filepath,
-	// 									IntPtr onResult, IntPtr methodInfo);
-	// private static NativeHook<SaveWDelegate> hookSaveW;
-	// private static SaveWDelegate delegateSaveW;
-	// private static IntPtr SaveToRandomizerFilepath(IntPtr instance, IntPtr bytes,
-	// 							IntPtr filepath, IntPtr onResult, IntPtr methodInfo) {
-	// 	log("CoroutineSave called");
-	// 	string savepath = IL2CPP.Il2CppStringToManaged(filepath);
-	// 	filepath = IL2CPP.ManagedStringToIl2Cpp(Patches.RandomizerSave(savepath));
-	// 	return hookSaveW.Trampoline(instance, bytes, filepath, onResult, methodInfo);
-	// }
-	
-	// // for WindowsSaveData.CoroutineLoad
-	// private delegate IntPtr LoadDelegate(IntPtr instance, IntPtr filepath,
-	// 										IntPtr onResult, IntPtr methodInfo);
-	// private static NativeHook<LoadDelegate> hookLoad;
-	// private static LoadDelegate delegateLoad;
-	// private static IntPtr LoadFromRandomizerFilepath(IntPtr instance, IntPtr filepath,
-	// 												IntPtr onResult, IntPtr methodInfo) {
-	// 	log("CoroutineLoad called");
-	// 	string loadpath = IL2CPP.Il2CppStringToManaged(filepath);
-	// 	filepath = IL2CPP.ManagedStringToIl2Cpp(Patches.RandomizerSave(loadpath));
-	// 	return hookLoad.Trampoline(instance, filepath, onResult, methodInfo);
-	// }
-	
-	// // for WindowsSaveData.CoroutineDelete
-	// private delegate IntPtr DeleteDelegate(IntPtr instance, IntPtr filepath,
-	// 										IntPtr onResult, IntPtr methodInfo);
-	// private static NativeHook<DeleteDelegate> hookDelete;
-	// private static DeleteDelegate delegateDelete;
-	// private static IntPtr DeleteAtRandomizerFilepath(IntPtr instance, IntPtr filepath,
-	// 												IntPtr onResult, IntPtr methodInfo) {
-	// 	log("CoroutineDelete called");
-	// 	string deletepath = IL2CPP.Il2CppStringToManaged(filepath);
-	// 	filepath = IL2CPP.ManagedStringToIl2Cpp(Patches.RandomizerSave(deletepath));
-	// 	return hookDelete.Trampoline(instance, filepath, onResult, methodInfo);
-	// }
-	
 	// for SaveHandler.SaveFilePath's getter
 	private delegate IntPtr GetSFPDelegate(IntPtr instance, IntPtr methodInfo);
 	private static NativeHook<GetSFPDelegate> hookGetSFP;
@@ -553,6 +504,29 @@ public static unsafe class Patcher {
 		string originalPath = IL2CPP.Il2CppStringToManaged(originalPathNative);
 		string newPath = Patches.RandomizerSave(originalPath);
 		return IL2CPP.ManagedStringToIl2Cpp(newPath);
+	}
+	
+	// for InteractionUnlockAbility.Start
+	private delegate IntPtr IUA_SDelegate(IntPtr instance, IntPtr methodInfo);
+	private static NativeHook<IUA_SDelegate> hookIUA_S;
+	private static IUA_SDelegate delegateIUA_S;
+	private static IntPtr AfterLoadingCapsule(IntPtr instance, IntPtr methodInfo) {
+		IntPtr result = hookIUA_S.Trampoline(instance, methodInfo);
+		InteractionUnlockAbility interaction =
+			getManagedValue<InteractionUnlockAbility>(instance, false, false);
+		Patches.AfterLoadingCapsule(interaction);
+		return result;
+	}
+	
+	// for ActionInteractionUnlockAbility.StartExecution
+	private delegate IntPtr AIUA_SEDelegate(IntPtr instance, IntPtr methodInfo);
+	private static NativeHook<AIUA_SEDelegate> hookAIUA_SE;
+	private static AIUA_SEDelegate delegateAIUA_SE;
+	private static IntPtr ReplaceCapsuleItem(IntPtr instance, IntPtr methodInfo) {
+		ActionInteractionUnlockAbility action =
+			getManagedValue<ActionInteractionUnlockAbility>(instance, false, false);
+		Patches.ReplaceCapsuleItem(action.Interaction);
+		return hookAIUA_SE.Trampoline(instance, methodInfo);
 	}
 	
 	private enum NativeBool {
@@ -948,7 +922,8 @@ public static class Patches {
 			}
 			ItemData item = LocationFinder.ItemBeingFound(locationId, true);
 			SessionTools.SendLocation(locationId);
-			LocationFinder.RecordLocationSerializationData(locationId);
+			// LocationFinder.RecordLocationSerializationData(locationId);
+			// that should be taken care of by ItemBeingFound now
 			InteractionPickItem interaction = 
 				UnityEngine.Object.Instantiate(ItemGiver.APPickItem).Cast<InteractionPickItem>();
 			interaction._ItemData = item;
@@ -1009,6 +984,24 @@ public static class Patches {
 			log("monster was not biomorphable");
 			return true;
 		}
+	}
+	
+	public static void AfterLoadingCapsule(InteractionUnlockAbility interaction) {
+		AbilityData ability = interaction._AbilityData.Cast<AbilityData>();
+		string name = ability._TextTable.GetFieldTextForLanguage(ability._NameID, 1);
+		ItemGiver.LoadCapsuleCorrectly(ability, name.Replace(" ", null), false);
+	}
+	
+	public static void ReplaceCapsuleItem(InteractionUnlockAbility interaction) {
+		long id = LocationFinder.IdFromSerializationData(interaction._AbilityData.VariableName);
+		if (id == -1) {
+			log("Location ID for ability capusle not found");
+			return;
+		}
+		ItemData item = LocationFinder.ItemBeingFound(id, true);
+		interaction._AbilityData = item;
+		SessionTools.SendLocation(id);
+		return;
 	}
 }
 

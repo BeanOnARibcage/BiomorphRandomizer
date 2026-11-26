@@ -137,8 +137,11 @@ public static class ItemGiver {
 		ProgressiveThreeCopies = new Dictionary<long, bool>();
 		// addProgressiveEntry(215, false); // 3 eventually
 		addProgressiveEntry(224, false); // 3 eventually
+		addProgressiveEntry(233, true);
 		addProgressiveEntry(236, false); // 3 eventually
+		addProgressiveEntry(242, true);
 		addProgressiveEntry(245, true);
+		addProgressiveEntry(251, true);
 		addProgressiveEntry(257, true);
 		addProgressiveEntry(300, false); // 3 eventually
 		// addProgressiveEntry(304, false);
@@ -211,6 +214,30 @@ public static class ItemGiver {
 					return null;
 			default:
 				return null;
+		}
+	}
+	
+	// abilityName should have no spaces, like in the save data variable name
+	// step one: ensure you have the ability if the capsule has been checked,
+	// and don't have the ability if it hasn't
+	// step two: ensure you have the ability if you've received it,
+	// and don't have the ability if you haven't received it
+	// Call step one before loading the capsule, and step two afterward
+	public static void LoadCapsuleCorrectly(AbilityData ability, string abilityName, bool stepOne) {
+		if (stepOne) {
+			string locationVariable = "Archipelago_Ability_" + abilityName + "_Location";
+			if (DialogueLua.GetVariable(locationVariable, false)) {
+				InventoryHandler.UpdateItem(ability, 1, false);
+			} else {
+				InventoryHandler.UpdateItem(ability, 0, false);
+			}
+		} else {
+			string itemVariable = "Archipelago_Ability_" + abilityName + "_Item";
+			if (DialogueLua.GetVariable(itemVariable, false)) {
+				InventoryHandler.UpdateItem(ability, 1, false);
+			} else {
+				InventoryHandler.UpdateItem(ability, 0, false);
+			}
 		}
 	}
 }

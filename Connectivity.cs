@@ -38,7 +38,7 @@ public static class SessionTools {
 		if (password == "") {
 			password = null;
 		}
-		result = Session.TryConnectAndLogin("Biomorph", slotname, ItemsHandlingFlags.AllItems,
+		result = Session.TryConnectAndLogin("BIOMORPH", slotname, ItemsHandlingFlags.AllItems,
 			password: password);
 		if (result.Successful) {
 			Melon<Randomizer>.Logger.Msg("Connection successful");

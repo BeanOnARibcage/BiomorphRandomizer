@@ -1,11 +1,15 @@
 using Il2CppLDS.MindBreaker.Cinematics;
 using Il2CppPixelCrushers.DialogueSystem;
 using Il2CppLDS.MindBreaker.Data;
+using Il2CppLDS.MindBreaker.Core;
 
 namespace BiomorphRandomizer;
 
 public static class Quests {
+	// list of numbers in the scargatos' serialization data (which are 1-indexed)
+	public static List<int> Scargatos = new List<int>(new int[] {1, 4, 5, 6, 8, 9, 10, 11, 12, 22, 30});
 	
+	private static bool wasVisitingMémé = false;
 	// Quest variables I'm messing with:
 	// Quest.SQ02_State1_Completed
 	// Quest.SQ20_State1_Completed
@@ -15,8 +19,20 @@ public static class Quests {
 	// Quest.SQ06 (integer)
 	// Quest.SQ06_State1_Completed
 	// Quest.MQ03_State1_Completed
+	// Quest.MQ05_State1_Completed eventually probably
 	public static void SetQuestVariables(string map) {
+		if (wasVisitingMémé && map != "Z00_15") {
+			foreach (int s in Scargatos) {
+				DialogueLua.SetVariable("Items.Scargatos." + s.ToString("D2"),
+					DialogueLua.GetVariable("Archipelago_Scargato" + s.ToString("D2") + "_Location", false));
+			}
+			wasVisitingMémé = false;
+		}
 		switch (map) {
+			case "Z00_01":
+				// first Toroth, in case it was skipped
+				DialogueLua.SetVariable("SerializationData_Z03_MindBreak_Toroth_01", 2);
+				break;
 			case "Z00_02":
 				// Boyd
 				DialogueLua.SetVariable("Quest.SQ02_State1_Completed",
@@ -28,11 +44,16 @@ public static class Quests {
 			case "Z00_15":
 				// Mémé
 				DialogueLua.SetVariable("Game.ScargatosFound", ItemGiver.ScargatoCount);
+				foreach (int s in Scargatos) {
+					DialogueLua.SetVariable("Items.Scargatos." + s.ToString("D2"),
+						DialogueLua.GetVariable("Archipelago_Scargato" + s.ToString("D2") + "_Item", false));
+				}
+				wasVisitingMémé = true;
 				return;
 			case "Z04_01":
 				// Boyd
 				DialogueLua.SetVariable("Quest.SQ02_State1_Completed",
-					DialogueLua.GetVariable("Archipelago_SQ02_State1_Location", false));
+					DialogueLua.GetVariable("SerializationData_Z04_Quest_Wrench_01", false));
 				return;
 			case "Z03_06":
 				// Boyd
@@ -43,12 +64,12 @@ public static class Quests {
 			case "Z04_06":
 				// Marle Kertar
 				DialogueLua.SetVariable("Quest.SQ20_State1_Completed",
-					DialogueLua.GetVariable("Archipelago_SQ20_State1_Location", false));
+					DialogueLua.GetVariable("SerializationData_Blueprint_MarleShop_01", false));
 				return;
 			case "Z04_10":
 				// Meed
 				DialogueLua.SetVariable("Quest.SQ35_State1_Completed",
-					DialogueLua.GetVariable("Archipelago_SQ35_State1_Location", false));
+					DialogueLua.GetVariable("SerializationData_Quest_SQ35_LetterTapper_01", false));
 				return;
 			case "Z04_14":
 				// Meed
@@ -71,7 +92,7 @@ public static class Quests {
 			case "Z01_21":
 				// Salm and Alma
 				DialogueLua.SetVariable("Quest.MQ03_State1_Completed",
-					DialogueLua.GetVariable("Archipelago_MQ03_State1_Location", false));
+					DialogueLua.GetVariable("SerializationData_Z01_Quest_KertarGuildRing_01", false));
 				return;
 			case "Z01_08":
 				// Salm and Alma
@@ -83,10 +104,19 @@ public static class Quests {
 				DialogueLua.SetVariable("Quest.MQ02_State1", true);
 				DialogueLua.SetVariable("Quest.MQ02_State1_Completed", true);
 				return;
+			case "Z02_09":
+				// Wall Jump Capsule
+				ItemGiver.LoadCapsuleCorrectly(InventoryHandler.ItemDatabase.Abilities[9], "WallJump", true);
+				return;
 		}
 	}
 	
 	public static void CheckForQuestItem(long id) {
+		if (id / 100 == 6) {
+			long s = id % 100 + 1;
+			DialogueLua.SetVariable("Archipelago_Scargato" + s.ToString("D2") + "_Item", true);
+			return;
+		}
 		switch (id) {
 			case 820:
 				DialogueLua.SetVariable("Archipelago_SQ02_State1_Item", true);
@@ -106,10 +136,15 @@ public static class Quests {
 			case 829:
 				DialogueLua.SetVariable("Archipelago_MQ03_State1_Item", true);
 				return;
+			case 109:
+				DialogueLua.SetVariable("Archipelago_Ability_WallJump_Item", true);
+				return;
 		}
 	}
 	
 	public static void CheckForQuestLocation(long id) {
+		LocationFinder.RecordLocationSerializationData(id);
+		/*
 		switch (id) {
 			case 53:
 				DialogueLua.SetVariable("Archipelago_SQ35_State3_Location", true);
@@ -132,7 +167,44 @@ public static class Quests {
 			case 61:
 				DialogueLua.SetVariable("Archipelago_SQ06_State1_Location", true);
 				return;
+			case 204:
+				DialogueLua.SetVariable("Archipelago_Ability_WallJump_Location", true);
+				return;
+			case 308:
+				DialogueLua.SetVariable("Archipelago_Scargato22_Location", true);
+				return;
+			case 1:
+				DialogueLua.SetVariable("Archipelago_Scargato30_Location", true);
+				return;
+			case 2:
+				DialogueLua.SetVariable("Archipelago_Scargato01_Location", true);
+				return;
+			case 404:
+				DialogueLua.SetVariable("Archipelago_Scargato11_Location", true);
+				return;
+			case 415:
+				DialogueLua.SetVariable("Archipelago_Scargato12_Location", true);
+				return;
+			case 109:
+				DialogueLua.SetVariable("Archipelago_Scargato04_Location", true);
+				return;
+			case 112:
+				DialogueLua.SetVariable("Archipelago_Scargato05_Location", true);
+				return;
+			case 119:
+				DialogueLua.SetVariable("Archipelago_Scargato06_Location", true);
+				return;
+			case 206:
+				DialogueLua.SetVariable("Archipelago_Scargato08_Location", true);
+				return;
+			case 213:
+				DialogueLua.SetVariable("Archipelago_Scargato10_Location", true);
+				return;
+			case 221:
+				DialogueLua.SetVariable("Archipelago_Scargato09_Location", true);
+				return;
 		}
+		*/
 	}
 	
 	// side effect: Adds the location to LocationFinder.UnscoutedLocations if necessary
@@ -271,6 +343,12 @@ public static class Quests {
 			SessionTools.SendLocation(id);
 		}
 	}
+	
+	// FlashbackAthenaeumCSAfter notes
+	// _ItemDataMapKey is the field to replace
+	// Quest.MQ05_State1_Completed is probably the variable that corresponds to the map key
+	// It also sets MQ04 state 1 completed
+	// and starts MQs 6, 7, 8, and 9
 	
 	// Pay It Forward notes
 	// Z01SQ06CS

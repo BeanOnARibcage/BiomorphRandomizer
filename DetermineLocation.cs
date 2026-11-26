@@ -34,8 +34,16 @@ public static class LocationFinder {
 	
 	private static Dictionary<string, long> locationDictionary;
 	private static Dictionary<long, string> reverseLocationDictionary;
+	private static Dictionary<string, string> originalVariableToArchipelago;
+	// locationDictionary should contain serialization data that reliably corresponds to the location.
+	// So if the game's original variable is something I need to mess with (like a quest variable),
+	// it should be a key in originalVariableToArchipelago, and the value should be the corresponding
+	// reliable variable that I created
 	
 	public static long IdFromSerializationData(string data) {
+		if (originalVariableToArchipelago.ContainsKey(data)) {
+			data = originalVariableToArchipelago[data];
+		}
 		if (locationDictionary.ContainsKey(data) && IsLocationIncluded(locationDictionary[data])) {
 			return locationDictionary[data];
 		} else {
@@ -44,7 +52,7 @@ public static class LocationFinder {
 	}
 	
 	public static void CheckForGoal() {
-		bool goalCondition = DialogueLua.GetVariable("Quest.MQ02_State4_Completed", false);
+		bool goalCondition = DialogueLua.GetVariable("SerializationData_FlashbackAthenaeum_03", false);
 		if (goalCondition && SessionTools.CheckConnection()) {
 			SessionTools.SendGoal();
 		}
@@ -93,8 +101,10 @@ public static class LocationFinder {
 		return result;
 	}
 	
-	public static void RecordLocationSerializationData(long id) {
-		DialogueLua.SetVariable(reverseLocationDictionary[id], true);
+	public static void RecordLocationSerializationData(long id, bool force=false) {
+		if (force || reverseLocationDictionary[id].StartsWith("Archipelago")) {
+			DialogueLua.SetVariable(reverseLocationDictionary[id], true);
+		}
 	}
 	
 	public static string MonsterName(long id) {
@@ -107,14 +117,15 @@ public static class LocationFinder {
 		return null;
 	}
 	
-	private static List<long> excludedLocations = new List<long>(new long[] {306, 309, 14, 15, 16, 17,
+	private static List<long> excludedLocations = new List<long> (new long[] {306, 309, 14, 15, 16, 17,
 		18, 19, 20, 21, 22, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45,
-		46, 48, 49, 50, 51, 55, 56, 57, 58, 403, 409, 412, 414, 415, 416, 102, 105, 108, 113, 117,
-		124, 2001, 2002, 2005, 2014});
+		46, 48, 49, 50, 51, 55, 56, 57, 58, 403, 409, 412, 414, 415, 416, 102, 105, 113, 117, 124,
+		207, 212, 218, 223, 2001, 2002, 2005, 2014});
 	
 	public static void FillLocationDictionary() {
 		locationDictionary = new Dictionary<string, long>();
 		reverseLocationDictionary = new Dictionary<long, string>();
+		originalVariableToArchipelago = new Dictionary<string, string>();
 		
 		// Core's Lab
 		locationDictionary.Add("SerializationData_Z03_Weapons", 301);
@@ -124,12 +135,12 @@ public static class LocationFinder {
 		locationDictionary.Add("SerializationData_Z03_LogicBlocks_01", 305);
 		locationDictionary.Add("SerializationData_Z03_BiomorphPart", 306);
 		locationDictionary.Add("SerializationData_Memento_02", 307);
-		locationDictionary.Add("Items.Scargatos.22", 308);
+		locationDictionary.Add("Archipelago_Scargato22_Location", 308);
 		locationDictionary.Add("SerializationData_Z03_Section_1", 309);
 		
 		// Blightmoor
-		locationDictionary.Add("Items.Scargatos.30", 1);
-		locationDictionary.Add("Items.Scargatos.01", 2);
+		locationDictionary.Add("Archipelago_Scargato30_Location", 1);
+		locationDictionary.Add("Archipelago_Scargato01_Location", 2);
 		locationDictionary.Add("ShopItemData_Chips_17_LittleHelper_01", 3);
 		locationDictionary.Add("ShopItemData_Chips_01_FerroxField_01", 4);
 		locationDictionary.Add("ShopItemData_Items_MementoSocket_SlarShop_01", 5);
@@ -191,7 +202,7 @@ public static class LocationFinder {
 		locationDictionary.Add("SerializationData_Z04_Quest_Wrench_01", 401);
 		locationDictionary.Add("SerializationData_Z04_LogicBlocks_02", 402);
 		locationDictionary.Add("SerializationData_Z04_Chest_03", 403);
-		locationDictionary.Add("Items.Scargatos.11", 404);
+		locationDictionary.Add("Archipelago_Scargato11_Location", 404);
 		locationDictionary.Add("SerializationData_NPC_Will_Z04_06", 405);
 		locationDictionary.Add("SerializationData_Blueprint_MarleShop_01", 406);
 		locationDictionary.Add("SerializationData_Z04_Memento_18", 407);
@@ -202,7 +213,7 @@ public static class LocationFinder {
 		locationDictionary.Add("SerializationData_Z04_Section_1", 412);
 		locationDictionary.Add("SerializationData_Z04_Boss_MementoSocket_01", 413);
 		locationDictionary.Add("SerializationData_Z04_RawMaterial_04", 414);
-		locationDictionary.Add("Items.Scargatos.12", 415);
+		locationDictionary.Add("Archipelago_Scargato12_Location", 415);
 		locationDictionary.Add("SerializationData_Z04_Chest_02", 416);
 		locationDictionary.Add("SerializationData_Z04_LogicBlocks_01", 417);
 		locationDictionary.Add("SerializationData_Z04_RawMaterial_03", 418);
@@ -216,17 +227,17 @@ public static class LocationFinder {
 		locationDictionary.Add("SerializationData_Chip_06", 106);
 		locationDictionary.Add("SerializationData_Z01_Quest_KertarGuildRing_01", 107);
 		locationDictionary.Add("SerializationData_Z01_VitalModule_01", 108);
-		locationDictionary.Add("Items.Scargatos.04", 109);
+		locationDictionary.Add("Archipelago_Scargato04_Location", 109);
 		locationDictionary.Add("SerializationData_Z01_RawMaterials_02", 110);
 		locationDictionary.Add("Quest.MQ03_State2_Completed", 111);
-		locationDictionary.Add("Items.Scargatos.05", 112);
+		locationDictionary.Add("Archipelago_Scargato05_Location", 112);
 		locationDictionary.Add("SerializationData_Z01_Chest_04", 113);
 		locationDictionary.Add("SerializationData_NPC_Will_Z01_12", 114);
 		locationDictionary.Add("SerializationData_Blueprint_HarloHouse_01", 115);
 		locationDictionary.Add("SerializationData_Z01_LogicBlocks_01", 116);
 		locationDictionary.Add("SerializationData_Z01_Chest_03", 117);
 		locationDictionary.Add("SerializationData_Z01_MementoSocket_01", 118);
-		locationDictionary.Add("Items.Scargatos.06", 119);
+		locationDictionary.Add("Archipelago_Scargato06_Location", 119);
 		locationDictionary.Add("SerializationData_Z01_Memento_05", 120);
 		locationDictionary.Add("Archipelago_SQ06_Busko_Location", 121);
 		locationDictionary.Add("SerializationData_Z01_Laurentium_02", 122);
@@ -235,6 +246,31 @@ public static class LocationFinder {
 		locationDictionary.Add("SerializationData_Chip_05", 125);
 		locationDictionary.Add("SerializationData_Z01_LetterTapper_01", 126);
 		locationDictionary.Add("SerializationData_Z01_RawMaterials_03", 127);
+		
+		// Athenaeum
+		locationDictionary.Add("SerializationData_Blueprint_CommunitySpace_01", 201);
+		locationDictionary.Add("SerializationData_Z02_LogicBlocks_01", 202);
+		locationDictionary.Add("SerializationData_Z02_VitalModule_01", 203);
+		locationDictionary.Add("Archipelago_Ability_WallJump_Location", 204);
+		locationDictionary.Add("SerializationData_Z02_RawMaterial_03", 205);
+		locationDictionary.Add("Archipelago_Scargato08_Location", 206);
+		locationDictionary.Add("SerializationData_Z02_Section_1", 207);
+		locationDictionary.Add("SerializationData_Z02_LetterTapper_01", 208);
+		locationDictionary.Add("SerializationData_NPC_Will_Z02_12", 209);
+		locationDictionary.Add("SerializationData_Z02_RawMaterial_01", 210);
+		locationDictionary.Add("SerializationData_Z02_RawMaterial_02", 211);
+		locationDictionary.Add("SerializationData_Z02_Chest_01", 212);
+		locationDictionary.Add("Archipelago_Scargato10_Location", 213);
+		locationDictionary.Add("SerializationData_Z02_EfficiencyModule_01", 214);
+		locationDictionary.Add("SerializationData_Chip_13", 215);
+		locationDictionary.Add("SerializationData_Memento_06", 216);
+		locationDictionary.Add("SerializationData_Chip_02", 217);
+		locationDictionary.Add("SerializationData_Z02_Chest_02", 218);
+		locationDictionary.Add("SerializationData_Z02_Memento_Socket_01", 219);
+		locationDictionary.Add("SerializationData_Z02_LogicBlocks_02", 220);
+		locationDictionary.Add("Archipelago_Scargato09_Location", 221);
+		locationDictionary.Add("SerializationData_Memento_13", 222);
+		locationDictionary.Add("SerializationData_FlashbackAthenaeum_03", 223);
 		
 		// Biomorphs
 		locationDictionary.Add("Archipelago_Fubirang_01", 2000);
@@ -252,9 +288,26 @@ public static class LocationFinder {
 		locationDictionary.Add("Archipelago_Klerek_01", 2012);
 		locationDictionary.Add("Archipelago_Klerek_02", 2013);
 		locationDictionary.Add("Archipelago_Klerek_03", 2014);
+		locationDictionary.Add("Archipelago_Skrasos_01", 2015);
+		locationDictionary.Add("Archipelago_Skrasos_02", 2016);
+		locationDictionary.Add("Archipelago_Skrasos_03", 2017);
+		locationDictionary.Add("Archipelago_Spyrux_01", 2018);
+		locationDictionary.Add("Archipelago_Spyrux_02", 2019);
+		locationDictionary.Add("Archipelago_Spyrux_03", 2020);
+		locationDictionary.Add("Archipelago_Roltys_01", 2021);
+		locationDictionary.Add("Archipelago_Roltys_02", 2022);
+		locationDictionary.Add("Archipelago_Roltys_03", 2023);
 		
 		foreach (KeyValuePair<string, long> pair in locationDictionary) {
 			reverseLocationDictionary.Add(pair.Value, pair.Key);
 		}
+		
+		originalVariableToArchipelago.Add("Abilities.WallJump", "Archipelago_Ability_WallJump_Location");
+		foreach (int s in Quests.Scargatos) {
+			originalVariableToArchipelago.Add("Items.Scargatos." + s.ToString("D2"),
+				"Archipelago_Scargato" + s.ToString("D2") + "_Location");
+		}
+		// cinematics shouldn't need to be added because I already have the cinematic handlers
+		// use the archipelago location variable names
 	}
 }
