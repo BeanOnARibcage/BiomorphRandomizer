@@ -14,21 +14,31 @@ public class Randomizer : MelonMod {
 		Preferences.LoadPreferences();
 		if (Preferences.Enable.Value) {
 			enabled = true;
-			SessionTools.CreateSession();
-			Patcher.DoThePatching();
 		} else {
 			LoggerInstance.Msg("Randomizer disabled.");
 		}
 	}
 	
 	public override void OnDeinitializeMelon() {
-		if (enabled) {
+		if (patched) {
 			Patcher.UndoThePatching();
 		}
 	}
 	
+	private bool patched = false;
+	
 	public override void OnUpdate() {
-		if (!Preferences.Enable.Value) return;
+		if (!enabled) return;
+		if (!patched) {
+			if (UnityEngine.Time.fixedUnscaledTime < 0) {
+				return;
+			} else {
+				SessionTools.CreateSession();
+				Patcher.DoThePatching();
+				patched = true;
+				return;
+			}
+		}
 		if (SessionTools.LocationScouts == null && SessionTools.ScoutTask != null) {
 			SessionTools.ReceiveLocationScouts();
 		}

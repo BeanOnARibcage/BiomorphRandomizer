@@ -135,6 +135,10 @@ public static class Biomorphs {
 	}
 	
 	public static bool ShouldApplyLoadedBiomorphRewards = false;
+	
+	// If both rewards are attack, only one or the other should be applied
+	private static List<int> intermediateAttackRewards = new List<int>(
+		new int[] {34});
 		
 	public static void ApplyObtainedBiomorphRewards() {
 		ProgressHandler.BiomorphRewardActorDataDefense.Clear();
@@ -143,6 +147,10 @@ public static class Biomorphs {
 		ProgressHandler.BiomorphRewardWeaponDataCharge.Clear();
 		for (int i = 0; i < InventoryHandler.ItemDatabase.BiomorphArsenal.Count * 3; i++) {
 			if (DialogueLua.GetVariable("Archipelago_Biomorphs_" + i.ToString("D2"), false)) {
+				if (intermediateAttackRewards.Contains(i) && DialogueLua.GetVariable(
+						"Archipelago_Biomorphs_" + (i+1).ToString("D2"), false)) {
+					i++;
+				}
 				Apply(GetBiomorphRewardData(i));
 			}
 		}

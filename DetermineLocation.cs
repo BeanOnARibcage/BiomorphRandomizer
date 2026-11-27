@@ -266,7 +266,7 @@ public static class LocationFinder {
 		locationDictionary.Add("SerializationData_Memento_06", 216);
 		locationDictionary.Add("SerializationData_Chip_02", 217);
 		locationDictionary.Add("SerializationData_Z02_Chest_02", 218);
-		locationDictionary.Add("SerializationData_Z02_Memento_Socket_01", 219);
+		locationDictionary.Add("SerializationData_Z02_MementoSocket_01", 219);
 		locationDictionary.Add("SerializationData_Z02_LogicBlocks_02", 220);
 		locationDictionary.Add("Archipelago_Scargato09_Location", 221);
 		locationDictionary.Add("SerializationData_Memento_13", 222);
