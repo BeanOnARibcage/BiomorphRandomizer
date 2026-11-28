@@ -559,7 +559,34 @@ public static class Patches {
 		Melon<Randomizer>.Logger.Msg(message);
 	}
 	
-	public static InteractionPickItem WaitingInteraction = null;
+	private static InteractionPickItem wi1 = null, wi2 = null, wi3 = null;
+	public static InteractionPickItem WaitingInteraction {
+		get {
+			return wi1;
+		} set {
+			if (value != null) {
+				if (wi1 == null) {
+					wi1 = value;
+				} else if (wi2 == null) {
+					wi2 = value;
+				} else if (wi3 == null) {
+					wi3 = value;
+				} else {
+					log("Too many interactions waiting at once!");
+				}
+			} else {
+				wi1 = null;
+				if (wi2 != null) {
+					wi1 = wi2;
+					wi2 = null;
+				}
+				if (wi3 != null) {
+					wi2 = wi3;
+					wi3 = null;
+				}
+			}
+		}
+	}
 			
 	// ActionPickItem.StartExecution is called once per pickup, so that's a good one to patch
 	public static bool PickItem(ActionPickItem __instance) {

@@ -2,10 +2,49 @@ using Il2CppLDS.MindBreaker.Cinematics;
 using Il2CppPixelCrushers.DialogueSystem;
 using Il2CppLDS.MindBreaker.Data;
 using Il2CppLDS.MindBreaker.Core;
+using Il2CppLDS.Framework.AttributeModifiers;
+using Il2CppLDS.Framework.Core;
 
 namespace BiomorphRandomizer;
 
 public static class Quests {
+	// Sometimes if you skip through dialogue and get certain items at the end,
+	// the game doesn't react correctly to you getting the item
+	public enum FixableItem {
+		None,
+		VitalModule,
+		MementoSocket
+	};
+	
+	public static FixableItem ItemToFix = FixableItem.None;
+	
+	public static void SetItemToFix(ItemData item) {
+		if (item == InventoryHandler.ItemDatabase.KeyItems[4]) {
+			ItemToFix = FixableItem.VitalModule;
+		} else if (item == InventoryHandler.ItemDatabase.MementoSocket) {
+			ItemToFix = FixableItem.MementoSocket;
+		}
+	}
+	
+	public static void FixItem() {
+		if (ItemToFix == FixableItem.VitalModule) {
+			Attributes attr = GameManager.Hero.GetComponent<Attributes>();
+			if (attr != null) {
+				attr.OnVitalModulesUpdated();
+			}
+		} else if (ItemToFix == FixableItem.MementoSocket) {
+			int n = 0;
+			foreach (Archipelago.MultiClient.Net.Models.ItemInfo item 
+					in SessionTools.Session.Items.AllItemsReceived) {
+				if (item.ItemId == 2) {
+					n++;
+				}
+			}
+			DialogueLua.SetVariable("Global.MementoSocket", n+3);
+		}
+		ItemToFix = FixableItem.None;
+	}
+	
 	// list of numbers in the scargatos' serialization data (which are 1-indexed)
 	public static List<int> Scargatos = new List<int>(new int[] {1, 4, 5, 6, 8, 9, 10, 11, 12, 22, 30});
 	
@@ -213,6 +252,7 @@ public static class Quests {
 			return ItemGiver.APItemData;
 		}
 		ItemData itemData = LocationFinder.ItemBeingFound(id, true);
+		SetItemToFix(itemData);
 		return itemData;
 	}
 	

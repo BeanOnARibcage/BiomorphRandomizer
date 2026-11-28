@@ -45,9 +45,13 @@ public class Randomizer : MelonMod {
 		bool checkAgain = false;
 		updateCounter++;
 		if (updateCounter > 30) { // Checking for items every frame is probably not necessary
-			if (Biomorphs.ShouldApplyLoadedBiomorphRewards && ItemGiver.CanGetItem()) {
+			bool canGetItem = ItemGiver.CanGetItem();
+			if (Biomorphs.ShouldApplyLoadedBiomorphRewards && canGetItem) {
 				Biomorphs.ApplyObtainedBiomorphRewards();
-			} else if (Patches.WaitingInteraction != null && ItemGiver.CanGetItem()) {
+			} else if (Quests.ItemToFix != Quests.FixableItem.None && canGetItem) {
+				Quests.FixItem();
+				checkAgain = true;
+			} else if (Patches.WaitingInteraction != null && canGetItem) {
 				Patches.WaitingInteraction.ExecutePickItem();
 				Patches.WaitingInteraction = null;
 			} else if (SessionTools.CheckConnection()) {	
@@ -58,6 +62,8 @@ public class Randomizer : MelonMod {
 			}
 			if (!checkAgain) {
 				updateCounter = 0;
+			} else {
+				checkAgain = false; // otherwise checks could be every frame forever
 			}
 		}
 	}
