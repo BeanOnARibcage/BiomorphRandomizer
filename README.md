@@ -1,5 +1,5 @@
 An Archipelago mod for Biomorph! It currently covers from the beginning of the game through the end of
-the Dunes of Time.
+the Athenaeum.
 
 ## Installation Instructions
 These instructions are for the Windows Steam version of the game. I haven't tested compatibility with other versions.
@@ -15,7 +15,7 @@ Save the file and start the game.
 
 The randomizer uses its own set of saves, so your regular save files won't show up as long as the randomizer is enabled (you can disable it in the same preferences file that contains the connection info). The game will attempt to connect to the Archipelago multiworld when loading a save, using the connection info you entered in the preferences file. The game will show you what randomized items you find and receive, but if you want to use Archipelago commands like `!hint`, you'll need to use a text client.
 
-The current goal is to open the door to the Athenaeum.
+The current goal is to finish the Athenaeum and obtain the map key.
 
 ## Preferences
 \[biomorph_connection_info\]
@@ -30,5 +30,5 @@ password: The password to connect with, or no password if set to an empty string
 
 \[biomorph_randomizer_options\]
 
-enable: If this is false, the mod won't apply its patches, letting you play
-the game without randomizing items or connecting to Archipelago. Defaults to true.
+enable: If this is false, the mod won't apply its patches, letting you play the game on your normal save files,
+without randomizing items or connecting to Archipelago. Defaults to true.
