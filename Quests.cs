@@ -320,6 +320,7 @@ public static class Quests {
 	// Z04SQ35CS notes
 	// Quest.SQ35_...
 	// State 1 Completed is (presumably) when you get the letter-tapper
+	// BUT Meed in the skyway checks Items.SQ10_Laptops instead
 	// State 2 Completed is when you show it to Meed in the Skyway
 	// State 3 Completed is when you get the blueprint in Blightmoor
 	// swap to Z00SQ10CS
@@ -328,7 +329,7 @@ public static class Quests {
 	
 	public static void HandleCinematic(Z04SQ35CS cinematic) {
 		if (DialogueLua.GetVariable("Quest.SQ35_State2_Completed", false) &&
-			!DialogueLua.GetVariable("Quest.SQ35_State3_Completed", false)) {
+				!DialogueLua.GetVariable("Quest.SQ35_State3_Completed", false)) {
 			long id = LocationFinder.IdFromSerializationData("Quest.SQ35_State3_Completed");
 			cinematic._BlueprintLab = chooseItemData(id);
 			SessionTools.SendLocation(id);
@@ -390,12 +391,27 @@ public static class Quests {
 	// It also sets MQ04 state 1 completed
 	// and starts MQs 6, 7, 8, and 9
 	
+	// Z00SQ21CS / Z00AdonCS notes
+	// Quest starts when Quest.MQ04_State1_Completed is true
+	// Quest.SQ21_TalkedAboutQuest is when Qodu asks you to go get Adon
+	// Quest.SQ21_State1_Completed is when Adon gives you the city registry blueprint
+	// Quest.SQ21_State2_Completed is when you build the city registry extension
+	// Quest.SQ21_State3_Completed is when you get the community space blueprint from Qodu
+	
+	// Z04MQ05CS notes
+	// Quest.MQ05_SpokenOnce is when you first try to get past Kohnve
+	// Quest.MQ05_State1_Completed is when you get the map key at the Athenaeum
+	// Quest.MQ05_State2_Completed is when you present the map key and Kohnve opens the gate
+	// it checks state1 completed when deciding whether Kohnve lets you through (like normal)
+	
 	// Pay It Forward notes
 	// Z01SQ06CS
 	// Quest.SQ06 = 1 and MetScavengerSon are when you get the locking mechanism from Busko
 	// (Busko checks MetScavengerSon and Skipio checks Quest.SQ06)
 	// Z00SQ06CS
 	// State 1 Completed is when you get the letter from Skipio
+	//
+	// State 5 Completed is when you pick up the vase from Mezzo Skyway
 	
 	public static void HandleCinematic(Z01SQ06CS cinematic) {
 		if (!DialogueLua.GetVariable("Quest.SQ06_MetScavengerSon", false)) {

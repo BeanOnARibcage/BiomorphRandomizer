@@ -82,7 +82,7 @@ public static class LocationFinder {
 			if (itemInfo.Player.Equals(SessionTools.ActivePlayer)) {
 				result = ItemGiver.GetItemData(itemInfo.ItemId, itemIsBeingGranted);
 			} else {
-				result = UnityEngine.Object.Instantiate(ItemGiver.APItemData).Cast<ItemData>();
+				result = UnityEngine.Object.Instantiate(ItemGiver.APItemData);
 				result._NameID = itemInfo.ItemDisplayName;
 				result._DescriptionID = "An item from another world. It belongs to " +
 					itemInfo.Player.Name + " in " + itemInfo.ItemGame + ".";

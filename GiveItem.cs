@@ -117,6 +117,7 @@ public static class ItemGiver {
 		APPickItem._ShowNotification = true;
 		APPickItem._ItemQuantity = 1;
 		APItemData = UnityEngine.Object.Instantiate(InventoryHandler.ItemDatabase.Laptops).Cast<ItemData>();
+		APItemData.VariableName = "Items.Archipelago_Item";
 		APPickItem._ItemData = APItemData;
 		APItemData._NameID = "Randomized Item";
 		APItemData._DescriptionID = "A randomized item from Archipelago.";
