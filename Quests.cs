@@ -69,8 +69,9 @@ public static class Quests {
 		}
 		switch (map) {
 			case "Z00_01":
-				// first Toroth, in case it was skipped
-				DialogueLua.SetVariable("SerializationData_Z03_MindBreak_Toroth_01", 2);
+				// Sewer cover
+				DialogueLua.SetVariable("Quest.MQ04_State1_Completed",
+					DialogueLua.GetVariable("Archipelago_Ability_WallJump_Item", false));
 				break;
 			case "Z00_02":
 				// Boyd
@@ -79,6 +80,9 @@ public static class Quests {
 				// Marle Kertar
 				DialogueLua.SetVariable("Quest.SQ20_State1_Completed",
 					DialogueLua.GetVariable("Archipelago_SQ20_State1_Item", false));
+				// City Registry Expansion
+				DialogueLua.SetVariable("Quest.MQ04_State1_Completed",
+					DialogueLua.GetVariable("SerializationData_FlashbackAthenaeum_03", false));
 				goto case "Z03_06";
 			case "Z00_15":
 				// Mémé
@@ -404,6 +408,11 @@ public static class Quests {
 	// Quest.MQ05_State2_Completed is when you present the map key and Kohnve opens the gate
 	// it checks state1 completed when deciding whether Kohnve lets you through (like normal)
 	
+	// Z00SewerDrillerCS notes
+	// First raw materials; other two are memento socket and letter tapper (not sure of the order yet)
+	// Each one has a serialization data field and an item data field
+	// MementoSocket and MementoSocketNumber are the same serialization data
+	
 	// Pay It Forward notes
 	// Z01SQ06CS
 	// Quest.SQ06 = 1 and MetScavengerSon are when you get the locking mechanism from Busko
@@ -412,6 +421,8 @@ public static class Quests {
 	// State 1 Completed is when you get the letter from Skipio
 	//
 	// State 5 Completed is when you pick up the vase from Mezzo Skyway
+	//
+	// Levi is Z05SQ06CS, talking to him might be state 8 completed
 	
 	public static void HandleCinematic(Z01SQ06CS cinematic) {
 		if (!DialogueLua.GetVariable("Quest.SQ06_MetScavengerSon", false)) {
@@ -429,4 +440,13 @@ public static class Quests {
 			SessionTools.SendLocation(id);
 		}
 	}
+	
+	
+	// Miscellaneous notes
+	// Z05SQ28CS is Maurice wanting the charging cables to take you between the badlands
+	// and the gloomy burrows
+	// State 1 completed is when you pick up the cables, and
+	// State 2 completed is when you deliver them, probably
+	//
+	// Turning on the pump in the badlands is Quest.SQ07_State1_Completed
 }

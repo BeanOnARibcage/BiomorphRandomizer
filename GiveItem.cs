@@ -187,6 +187,7 @@ public static class ItemGiver {
 			case 2: // Biomorphs
 				BiomorphRewardData reward = Biomorphs.GetBiomorphRewardData(ones);
 				if (itemIsBeingGranted) {
+					Biomorphs.CheckForSmallerAttack(ones);
 					Biomorphs.Apply(reward);
 					DialogueLua.SetVariable("Archipelago_Biomorphs_" + ones.ToString("D2"), true);
 				}

@@ -655,8 +655,12 @@ public static class Patches {
 	public static void BreakTube() {
 		GameObject tubeGO = GameObject.Find("/Root/States/Prefab_GO_Z03_FerroxVatCS");
 		Attributes tubeAttributes = tubeGO.GetComponent<Attributes>();
-		tubeAttributes.Health = 1;
-		// May need Health=0 for certain starting weapons
+		if (SessionTools.SlotData != null &&
+				(long)SessionTools.SlotData["starting_weapon"] == 430) {
+			tubeAttributes.Health = 0;
+		} else {
+			tubeAttributes.Health = 1;
+		}
 	}
 
 	public static void BreakPath(Attributes __instance) {

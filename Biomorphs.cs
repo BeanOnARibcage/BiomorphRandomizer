@@ -177,6 +177,20 @@ public static class Biomorphs {
 		reward.Apply();
 	}
 	
+	// Other types could also be removed, but I only need to remove attack
+	public static void Remove(BiomorphRewardDataAttack reward) {
+		foreach (BiomorphRewardDataAttack.ConstraintDamageType attack in reward._ConstraintsDamageType) {
+			ProgressHandler.BiomorphRewardDamageTypesAttack.Remove(attack._DamageTypeID);
+		}
+	}
+	
+	public static void CheckForSmallerAttack(int receivedRewardId) {
+		int i = receivedRewardId - 1;
+		if (intermediateAttackRewards.Contains(i)) {
+			Remove(GetBiomorphRewardData(i).Cast<BiomorphRewardDataAttack>());
+		}
+	}
+	
 	// Takes a BiomorphRewardData that the game is trying to apply and returns
 	// the corresponding location id
 	public static long FindBiomorphLocationId(BiomorphRewardData reward) {
