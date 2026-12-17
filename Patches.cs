@@ -1091,6 +1091,7 @@ public static class Patches {
 			interaction._ItemData = item;
 			WaitingInteraction = interaction;
 		}
+		SessionTools.SendLocation(id);
 	}
 }
 
