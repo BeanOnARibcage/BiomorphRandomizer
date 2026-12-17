@@ -194,6 +194,12 @@ public static unsafe class Patcher {
 		patch = gfpfd(delegateLoad);
 		hookLoad = new NativeHook<LoadDelegate>(orig, patch);
 		hookLoad.Attach();
+		
+		orig = getOrig(typeof(ActionAIDestructible), nameof(ActionAIDestructible.OnDeathInternal));
+		delegateChest = ChestReward;
+		patch = gfpfd(delegateChest);
+		hookChest = new NativeHook<ChestDelegate>(orig, patch);
+		hookChest.Attach();
 	}
 	
 	public static void UndoThePatching() {
@@ -223,6 +229,7 @@ public static unsafe class Patcher {
 		hookIUA_S.Detach();
 		hookAIUA_SE.Detach();
 		hookLoad.Detach();
+		hookChest.Detach();
 	}
 	
 	private static IntPtr getOrig(Type type, string method) {
@@ -538,7 +545,7 @@ public static unsafe class Patcher {
 	}
 
 	// for WindowsSaveData._CoroutineLoad_d__25.MoveNext
-	private delegate IntPtr LoadDelegate(IntPtr instance, IntPtr MethodInfo);
+	private delegate IntPtr LoadDelegate(IntPtr instance, IntPtr methodInfo);
 	private static NativeHook<LoadDelegate> hookLoad;
 	private static LoadDelegate delegateLoad;
 	private static IntPtr ChangeLoadedFilepath(IntPtr instance, IntPtr methodInfo) {
@@ -546,6 +553,16 @@ public static unsafe class Patcher {
 			getManagedValue<WindowsSaveData._CoroutineLoad_d__25>(instance, false, false);
 		loadEnumerator.filepath = Patches.RandomizerSave(loadEnumerator.filepath);
 		return hookLoad.Trampoline(instance, methodInfo);
+	}
+	
+	// for ActionAIDestructible.OnDeathInternal
+	private delegate IntPtr ChestDelegate(IntPtr instance, IntPtr methodInfo);
+	private static NativeHook<ChestDelegate> hookChest;
+	private static ChestDelegate delegateChest;
+	private static IntPtr ChestReward(IntPtr instance, IntPtr methodInfo) {
+		ActionAIDestructible chest = getManagedValue<ActionAIDestructible>(instance, false, false);
+		Patches.ChestReward(chest);
+		return hookChest.Trampoline(instance, methodInfo);
 	}
 	
 	private enum NativeBool {
@@ -1052,6 +1069,28 @@ public static class Patches {
 		interaction._AbilityData = item;
 		SessionTools.SendLocation(id);
 		return;
+	}
+	
+	public static void ChestReward(ActionAIDestructible chest) {
+		long id = LocationFinder.IdFromSerializationData(chest._SerializationDataOnDead.VariableName);
+		if (id == -1) {
+			return; // it's not a chest; leave it alone
+		}
+		ItemData item = LocationFinder.ItemBeingFound(id, true);
+		if (item.VariableName == "Items.Archipelago_Money_Item") {
+			if (item._NameID == "13 Plaques") {
+				InventoryHandler.Money -= 13; // undo the silent money that LocationFinder gave
+				chest._LootData.Money = 25; // set this to 25 and the actual money in the chest will be 13
+			} else {
+				InventoryHandler.Money -= 26;
+				chest._LootData.Money = 50;
+			}
+		} else {
+			chest._LootData.Money = 0;
+			InteractionPickItem interaction = UnityEngine.Object.Instantiate(ItemGiver.APPickItem);
+			interaction._ItemData = item;
+			WaitingInteraction = interaction;
+		}
 	}
 }
 

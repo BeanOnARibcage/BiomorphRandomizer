@@ -165,6 +165,10 @@ public static class ItemGiver {
 			Quests.CheckForQuestItem(id);
 			if (id == 418) {
 				BruisersReceived = true;
+			} else if (id == 3) {
+				InventoryHandler.Money += 13;
+			} else if (id == 4) {
+				InventoryHandler.Money += 26;
 			}
 		}
 		int ones, hundreds;
@@ -208,12 +212,22 @@ public static class ItemGiver {
 			case 8: // Other key items
 				return items.KeyItems[ones];
 			case 0: // Other
-				if (ones == 1)
+				if (ones == 1) {
 					return items.Laptops.Cast<ItemData>();
-				else if (ones == 2)
+				} else if (ones == 2) {
 					return items.MementoSocket;
-				else
+				} else if (ones == 3 || ones == 4) {
+					ItemData item = UnityEngine.Object.Instantiate(InventoryHandler.ItemDatabase.Money);
+					item.VariableName = "Items.Archipelago_Money_Item";
+					if (ones == 3) {
+						item._NameID = "13 Plaques";
+					} else {
+						item._NameID = "26 Plaques";
+					}
+					return item;
+				} else {
 					return null;
+				}
 			default:
 				return null;
 		}
