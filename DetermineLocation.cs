@@ -119,8 +119,8 @@ public static class LocationFinder {
 	
 	private static List<long> excludedLocations = new List<long> (new long[] {306, 309, 14, 15, 16, 17,
 		18, 19, 20, 21, 22, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45,
-		46, 48, 49, 50, 51, 55, 56, 57, 58, 403, 409, 412, 414, 415, 416, 102, 105, 113, 117, 124,
-		207, 212, 218, 223, 2001, 2002, 2005, 2014});
+		46, 48, 49, 50, 51, 55, 56, 57, 58, 403, 409, 412, 414, 415, 102, 105, 207, 223, 2001, 2002,
+		2005, 2014});
 	
 	public static void FillLocationDictionary() {
 		locationDictionary = new Dictionary<string, long>();
