@@ -137,8 +137,11 @@ public static class Biomorphs {
 	public static bool ShouldApplyLoadedBiomorphRewards = false;
 	
 	// If both rewards are attack, only one or the other should be applied
-	private static List<int> intermediateAttackRewards = new List<int>(
-		new int[] {34});
+	// private static List<int> intermediateAttackRewards = new List<int>(
+	// 	new int[] {34});
+	
+	// Actually apparently not?? Biomorphs with two attack rewards just get crazy damage
+	private static List<int> intermediateAttackRewards = new List<int>();
 		
 	public static void ApplyObtainedBiomorphRewards() {
 		ProgressHandler.BiomorphRewardActorDataDefense.Clear();
