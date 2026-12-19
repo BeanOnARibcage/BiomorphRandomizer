@@ -14,6 +14,7 @@ using Il2CppLDS.Sardonyx.Actions;
 using System.Collections.Generic;
 using Il2CppLDS.Framework.Core;
 using Il2CppPixelCrushers.DialogueSystem;
+using Il2CppLDS.MindBreaker.UI;
 
 namespace BiomorphRandomizer;
 
@@ -167,8 +168,10 @@ public static class ItemGiver {
 				BruisersReceived = true;
 			} else if (id == 3) {
 				InventoryHandler.Money += 13;
+				UpdateMoneyUI();
 			} else if (id == 4) {
 				InventoryHandler.Money += 26;
+				UpdateMoneyUI();
 			}
 		}
 		int ones, hundreds;
@@ -255,6 +258,10 @@ public static class ItemGiver {
 				InventoryHandler.UpdateItem(ability, 0, false);
 			}
 		}
+	}
+	
+	public static void UpdateMoneyUI() {
+		UserInterfaceHandler.HUDScreen._MoneyUI.GetComponent<HUDMoneyUI>().OnMoneyUpdated(0);
 	}
 }
 

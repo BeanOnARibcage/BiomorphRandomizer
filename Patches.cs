@@ -1072,6 +1072,9 @@ public static class Patches {
 	}
 	
 	public static void ChestReward(ActionAIDestructible chest) {
+		if (chest._SerializationDataOnDead == null) {
+			return;
+		}
 		long id = LocationFinder.IdFromSerializationData(chest._SerializationDataOnDead.VariableName);
 		if (id == -1) {
 			return; // it's not a chest; leave it alone
@@ -1080,9 +1083,11 @@ public static class Patches {
 		if (item.VariableName == "Items.Archipelago_Money_Item") {
 			if (item._NameID == "13 Plaques") {
 				InventoryHandler.Money -= 13; // undo the silent money that LocationFinder gave
+				ItemGiver.UpdateMoneyUI();
 				chest._LootData.Money = 25; // set this to 25 and the actual money in the chest will be 13
 			} else {
 				InventoryHandler.Money -= 26;
+				ItemGiver.UpdateMoneyUI();
 				chest._LootData.Money = 50;
 			}
 		} else {
