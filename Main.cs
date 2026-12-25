@@ -23,11 +23,23 @@ public class Randomizer : MelonMod {
 		if (patched) {
 			Patcher.UndoThePatching();
 		}
+		if (menuPatched) {
+			Patcher.UndoTheMenuPatching();
+		}
 	}
 	
 	private bool patched = false;
+	private bool menuPatched = false;
 	
 	public override void OnUpdate() {
+		if (!menuPatched) {
+			if (UnityEngine.Time.fixedUnscaledTime < 0) {
+				return;
+			} else {
+				Patcher.DoTheMenuPatching();
+				menuPatched = true;
+			}
+		}
 		if (!enabled) return;
 		if (!patched) {
 			if (UnityEngine.Time.fixedUnscaledTime < 0) {

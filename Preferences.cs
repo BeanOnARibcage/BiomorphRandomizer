@@ -11,6 +11,7 @@ public static class Preferences {
 	
 	public static MelonPreferences_Category OtherOptions;
 	public static MelonPreferences_Entry<bool> Enable;
+	public static MelonPreferences_Entry<bool> HidePort;
 	
 	public static void CreatePreferences() {
 		ConnectionInfo = MelonPreferences.CreateCategory("biomorph_connection_info", "Biomorph Connection Info");
@@ -21,6 +22,7 @@ public static class Preferences {
 		
 		OtherOptions = MelonPreferences.CreateCategory("biomorph_randomizer_options", "Biomorph Randomizer Options");
 		Enable = OtherOptions.CreateEntry<bool>("enable", true, "Enable Randomization");
+		HidePort = OtherOptions.CreateEntry<bool>("hide_port", false, "Hide Port");
 	}
 	
 	public static void LoadPreferences() {

@@ -21,6 +21,7 @@ using System.Collections.Generic;
 using Il2CppLDS.Framework.Platforms;
 using System.Reflection;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using Il2CppTMPro;
 
 namespace BiomorphRandomizer;
 
@@ -29,6 +30,30 @@ public static unsafe class Patcher {
 	
 	private static void log(string message) {
 		Melon<Randomizer>.Logger.Msg(message);
+	}
+	
+	public static void DoTheMenuPatching() {
+		IntPtr orig;
+		IntPtr patch;
+		GFPFD gfpfd = Marshal.GetFunctionPointerForDelegate;
+		
+		orig = getOrig(typeof(TMP_InputField), nameof(TMP_InputField.OnSelect));
+		delegateIF_OS = ActivateCursors;
+		patch = gfpfd(delegateIF_OS);
+		hookIF_OS = new NativeHook<IF_OSDelegate>(orig, patch);
+		hookIF_OS.Attach();
+		
+		orig = getOrig(typeof(TMP_InputField), nameof(TMP_InputField.OnDeselect));
+		delegateIF_OD = DeactivateCursors;
+		patch = gfpfd(delegateIF_OD);
+		hookIF_OD = new NativeHook<IF_ODDelegate>(orig, patch);
+		hookIF_OD.Attach();
+		
+		orig = getOrig(typeof(TitleScreen), nameof(TitleScreen.Awake));
+		delegateTS_A = MakeArchipelagoMenu;
+		patch = gfpfd(delegateTS_A);
+		hookTS_A = new NativeHook<TS_ADelegate>(orig, patch);
+		hookTS_A.Attach();
 	}
 	
 	public static void DoThePatching() {
@@ -230,6 +255,12 @@ public static unsafe class Patcher {
 		hookAIUA_SE.Detach();
 		hookLoad.Detach();
 		hookChest.Detach();
+	}
+	
+	public static void UndoTheMenuPatching() {
+		hookIF_OS.Detach();
+		hookIF_OD.Detach();
+		hookTS_A.Detach();
 	}
 	
 	private static IntPtr getOrig(Type type, string method) {
@@ -563,6 +594,38 @@ public static unsafe class Patcher {
 		ActionAIDestructible chest = getManagedValue<ActionAIDestructible>(instance, false, false);
 		Patches.ChestReward(chest);
 		return hookChest.Trampoline(instance, methodInfo);
+	}
+	
+	// for TMP_InputField.OnSelect
+	private delegate IntPtr IF_OSDelegate(IntPtr instance, IntPtr eventData, IntPtr methodInfo);
+	private static NativeHook<IF_OSDelegate> hookIF_OS;
+	private static IF_OSDelegate delegateIF_OS;
+	private static IntPtr ActivateCursors(IntPtr instance, IntPtr eventData, IntPtr methodInfo) {
+		IntPtr result = hookIF_OS.Trampoline(instance, eventData, methodInfo);
+		TMP_InputField input = getManagedValue<TMP_InputField>(instance, false, false);
+		Menu.ManageCursors(input, true);
+		return result;
+	}
+	
+	// for TMP_InputField.OnDeselect
+	private delegate IntPtr IF_ODDelegate(IntPtr instance, IntPtr eventData, IntPtr methodInfo);
+	private static NativeHook<IF_ODDelegate> hookIF_OD;
+	private static IF_ODDelegate delegateIF_OD;
+	private static IntPtr DeactivateCursors(IntPtr instance, IntPtr eventData, IntPtr methodInfo) {
+		IntPtr result = hookIF_OD.Trampoline(instance, eventData, methodInfo);
+		TMP_InputField input = getManagedValue<TMP_InputField>(instance, false, false);
+		Menu.ManageCursors(input, false);
+		return result;
+	}
+	
+	// for TitleScreen.Awake
+	private delegate IntPtr TS_ADelegate(IntPtr instance, IntPtr methodInfo);
+	private static NativeHook<TS_ADelegate> hookTS_A;
+	private static TS_ADelegate delegateTS_A;
+	private static IntPtr MakeArchipelagoMenu(IntPtr instance, IntPtr methodInfo) {
+		IntPtr result = hookTS_A.Trampoline(instance, methodInfo);
+		Menu.MakeMenu();
+		return result;
 	}
 	
 	private enum NativeBool {
