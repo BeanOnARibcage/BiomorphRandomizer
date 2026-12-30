@@ -17,9 +17,10 @@ If you want to play a normal, non-randomized save, choose Start Game from the ma
 The current goal is to finish the Athenaeum and obtain the map key.
 
 ## Preferences
-After opening the game once with the mod installed, you can go to UserData/MelonPreferences.cfg
+As long as you've opened the game once with the mod installed, you can go to UserData/MelonPreferences.cfg and find the following options under `[biomorph_randomizer_options]`:
 
-\[biomorph_randomizer_options\]
+enable: If this is false, the mod won't apply its patches, meaning the Archipelago menu won't appear and the game will behave normally. Defaults to true.
 
-enable: If this is false, the mod won't apply its patches, letting you play the game on your normal save files,
-without randomizing items or connecting to Archipelago. Defaults to true.
+hide_port: If this is true, the port will appear as ***** when you type it in. Defaults to false.
+
+To modify these options, edit the file and save it before opening the game.
