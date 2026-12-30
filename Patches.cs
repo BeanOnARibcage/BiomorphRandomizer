@@ -1096,6 +1096,7 @@ public static class Patches {
 		Biomorphs.ShouldApplyLoadedBiomorphRewards = true;
 		if (SessionTools.CheckConnection() && Menu.ConnectionInfoHasChanged()) {
 			SessionTools.Session.Socket.DisconnectAsync().Wait(5000);
+			SessionTools.LocationScouts = null;
 		}
 		if (!SessionTools.CheckConnection()) {
 			Menu.SaveConnectionInfo();
