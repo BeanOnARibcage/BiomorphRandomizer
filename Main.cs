@@ -15,7 +15,7 @@ public class Randomizer : MelonMod {
 		if (Preferences.Enable.Value) {
 			enabled = true;
 		} else {
-			LoggerInstance.Msg("Randomizer disabled.");
+			LoggerInstance.Msg("All patches disabled.");
 		}
 	}
 	
@@ -32,6 +32,7 @@ public class Randomizer : MelonMod {
 	private bool menuPatched = false;
 	
 	public override void OnUpdate() {
+		if (!enabled) return;
 		if (!menuPatched) {
 			if (UnityEngine.Time.fixedUnscaledTime < 0) {
 				return;
@@ -40,7 +41,6 @@ public class Randomizer : MelonMod {
 				menuPatched = true;
 			}
 		}
-		if (!enabled) return;
 		if (!patched) {
 			if (UnityEngine.Time.fixedUnscaledTime < 0) {
 				return;

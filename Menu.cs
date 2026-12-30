@@ -10,8 +10,10 @@ public static class Menu {
 	public static GameObject APButtonGO;
 	public static GameObject APMenuPanel;
 	private static TextTable textTable;
+	private static List<TMP_InputField> connectionInfo;
 	
 	public static void MakeMenu() {
+		connectionInfo = new List<TMP_InputField>();
 		GameObject startGame =
 			GameObject.Find("UI Manager/Title Screen/Canvas/Title Panel/Panel_Pivot/Start Game Button");
 		if (startGame == null) {
@@ -87,6 +89,7 @@ public static class Menu {
 		UnityEngine.Object.DestroyImmediate(hostInput.GetComponent<Button>());
 		UnityEngine.Object.Destroy(hostInput.GetComponent<SettingsLanguageUI>());
 		TMP_InputField hostInputField = hostInput.AddComponent<TMP_InputField>();
+		connectionInfo.Add(hostInputField);
 		hostInputField.shouldActivateOnSelect = false;
 		hostInputField.transition = Selectable.Transition.None;
 		Transform hostText = hostInputTransform.Find("Options Text");
@@ -119,6 +122,7 @@ public static class Menu {
 		UnityEngine.Object.DestroyImmediate(portInput.GetComponent<Button>());
 		UnityEngine.Object.Destroy(portInput.GetComponent<SettingsControllerVibrationUI>());
 		TMP_InputField portInputField = portInput.AddComponent<TMP_InputField>();
+		connectionInfo.Add(portInputField);
 		portInputField.shouldActivateOnSelect = false;
 		portInputField.transition = Selectable.Transition.None;
 		Transform portText = portInputTransform.Find("Options Text");
@@ -156,6 +160,7 @@ public static class Menu {
 		UnityEngine.Object.DestroyImmediate(passwordInput.GetComponent<Button>());
 		UnityEngine.Object.Destroy(passwordInput.GetComponent<ButtonMinimapUI>());
 		TMP_InputField passwordInputField = passwordInput.AddComponent<TMP_InputField>();
+		connectionInfo.Add(passwordInputField);
 		passwordInputField.shouldActivateOnSelect = false;
 		passwordInputField.transition = Selectable.Transition.None;
 		Transform passwordText = passwordInputTransform.Find("Options Text");
@@ -187,6 +192,7 @@ public static class Menu {
 		UnityEngine.Object.DestroyImmediate(nameInput.GetComponent<Button>());
 		UnityEngine.Object.Destroy(nameInput.GetComponent<ButtonCameraShakeUI>());
 		TMP_InputField nameInputField = nameInput.AddComponent<TMP_InputField>();
+		connectionInfo.Add(nameInputField);
 		nameInputField.shouldActivateOnSelect = false;
 		nameInputField.transition = Selectable.Transition.None;
 		Transform nameText = nameInputTransform.Find("Options Text");
@@ -204,6 +210,7 @@ public static class Menu {
 		
 		Transform startGame = UnityEngine.Object.Instantiate(
 			APButtonGO.transform.parent.GetChild(0), panelPivot).Cast<Transform>();
+		startGame.gameObject.name = "Start Game Button";
 		startGame.gameObject.GetComponent<PanelSwitcherUI>()._PanelToClose = APMenuPanel;
 		rt = startGame.Cast<RectTransform>();
 		rt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -260,7 +267,49 @@ public static class Menu {
 	}
 	
 	private static void notFound(string missingThing) {
-		MelonLoader.Melon<Randomizer>.Logger.Msg(missingThing + " not found");
+		MelonLoader.Melon<Randomizer>.Logger.Warning(missingThing + " not found");
 		return;
+	}
+	
+	public static SaveSlotUI GetSaveSlotUI(int slot) {
+		if (APMenuPanel == null) {
+			notFound("Archipelago Menu Panel");
+			return null;
+		}
+		Transform saveSlot = APMenuPanel.transform.parent.Find("Game Selection Panel" +
+				"/Panel_Pivot/Save Slot " + slot.ToString() + "/Game Button");
+		if (saveSlot == null) {
+			notFound("Save slot " + slot.ToString());
+			return null;
+		}
+		return saveSlot.gameObject.GetComponent<SaveSlotUI>();
+	}
+	
+	public static bool ConnectionInfoHasChanged() {
+		int port;
+		if (connectionInfo == null || connectionInfo.Count < 4 ||
+				!int.TryParse(connectionInfo[1].text, out port)) {
+			MelonLoader.Melon<Randomizer>.Logger.Warning("Invalid/uninitialized connection info; using previous");
+			return false;
+		}
+		bool changed = false;
+		changed = changed && Preferences.Host.Value != connectionInfo[0].text;
+		changed = changed && Preferences.Port.Value != port;
+		changed = changed && Preferences.Password.Value != connectionInfo[2].text;
+		changed = changed && Preferences.Slotname.Value != connectionInfo[3].text;
+		return changed;
+	}
+	
+	public static void SaveConnectionInfo() {
+		int port;
+		if (connectionInfo == null || connectionInfo.Count < 4 ||
+				!int.TryParse(connectionInfo[1].text, out port)) {
+			MelonLoader.Melon<Randomizer>.Logger.Warning("Invalid/uninitialized connection info; using previous");
+			return;
+		}
+		Preferences.Host.Value = connectionInfo[0].text;
+		Preferences.Port.Value = port;
+		Preferences.Password.Value = connectionInfo[2].text;
+		Preferences.Slotname.Value = connectionInfo[3].text;
 	}
 }

@@ -26,10 +26,17 @@ using Il2CppTMPro;
 namespace BiomorphRandomizer;
 
 public static unsafe class Patcher {
+	public static bool Randomization = false;
+	
 	private delegate IntPtr GFPFD(Delegate d);
 	
 	private static void log(string message) {
 		Melon<Randomizer>.Logger.Msg(message);
+	}
+	
+	private static void error(string patch, Exception e) {
+		Melon<Randomizer>.Logger.Error("Exception encountered during " + patch, e);
+		return;
 	}
 	
 	public static void DoTheMenuPatching() {
@@ -298,7 +305,13 @@ public static unsafe class Patcher {
 	private static NativeHook<MW2Delegate> hookMW2;
 	private static MW2Delegate delegateMW2;
 	private static IntPtr ManageStartingWeapon(IntPtr instance, IntPtr methodInfo, IntPtr action) {
-		Patches.ManageStartingWeapon();
+		if (Randomization) {
+			try {
+				Patches.ManageStartingWeapon();
+			} catch (Exception e) {
+				error("bruisers cutscene patch", e);
+			}
+		}
 		return hookMW2.Trampoline(instance, action, methodInfo);
 	}
 	
@@ -307,7 +320,13 @@ public static unsafe class Patcher {
 	private static NativeHook<B1Delegate> hookB1;
 	private static B1Delegate delegateB1;
 	private static IntPtr RemoveBruisers(IntPtr instance, IntPtr action, IntPtr methodInfo) {
-		Patches.RemoveBruisers();
+		if (Randomization) {
+			try {
+				Patches.RemoveBruisers();
+			} catch (Exception e) {
+				error("RemoveBruisers", e);
+			}
+		}
 		return hookB1.Trampoline(instance, action, methodInfo);
 	}
 	
@@ -317,7 +336,13 @@ public static unsafe class Patcher {
 	private static CCSDelegate delegateCCS;
 	private static IntPtr BreakTube(IntPtr instance, IntPtr action, IntPtr methodInfo) {
 		IntPtr result = hookCCS.Trampoline(instance, action, methodInfo);
-		Patches.BreakTube();
+		if (Randomization) {
+			try {
+				Patches.BreakTube();
+			} catch (Exception e) {
+				error("BreakTube", e);
+			}
+		}
 		return result;
 	}
 	
@@ -327,8 +352,14 @@ public static unsafe class Patcher {
 	private static A_OEDelegate delegateA_OE;
 	private static IntPtr BreakPath(IntPtr instance, IntPtr methodInfo) {
 		IntPtr result = hookA_OE.Trampoline(instance, methodInfo);
-		Attributes attributes = getManagedValue<Attributes>(instance, false, false);
-		Patches.BreakPath(attributes);
+		if (Randomization) {
+			try {
+				Attributes attributes = getManagedValue<Attributes>(instance, false, false);
+				Patches.BreakPath(attributes);
+			} catch (Exception e) {
+				error("BreakPath", e);
+			}
+		}
 		return result;
 	}
 	
@@ -337,7 +368,13 @@ public static unsafe class Patcher {
 	private static NativeHook<BoydPreDelegate> hookBoydPre;
 	private static BoydPreDelegate delegateBoydPre;
 	private static IntPtr CacheBoydVariables(IntPtr instance, IntPtr action, IntPtr methodInfo) {
-		Patches.CacheBoydVariables();
+		if (Randomization) {
+			try {
+				Patches.CacheBoydVariables();
+			} catch (Exception e) {
+				error("CacheBoydVariables", e);
+			}
+		}
 		return hookBoydPre.Trampoline(instance, action, methodInfo);
 	}
 	
@@ -346,11 +383,20 @@ public static unsafe class Patcher {
 	private static NativeHook<BoydPostDelegate> hookBoydPost;
 	private static BoydPostDelegate delegateBoydPost;
 	private static IntPtr TrackingCenterRewards(IntPtr instance, IntPtr action, IntPtr methodInfo) {
-		bool run = Patches.TrackingCenterRewards();
-		if (run) {
-			return hookBoydPost.Trampoline(instance, action, methodInfo);
+		if (Randomization) {
+			try {
+				bool run = Patches.TrackingCenterRewards();
+				if (run) {
+					return hookBoydPost.Trampoline(instance, action, methodInfo);
+				} else {
+					return IntPtr.Zero;
+				}
+			} catch (Exception e) {
+				error("BoydCS.PostSequenceInternal patch", e);
+				return hookBoydPost.Trampoline(instance, action, methodInfo);
+			}
 		} else {
-			return IntPtr.Zero;
+			return hookBoydPost.Trampoline(instance, action, methodInfo);
 		}
 	}
 	
@@ -359,8 +405,14 @@ public static unsafe class Patcher {
 	private static NativeHook<AIS_SEDelegate> hookAIS_SE;
 	private static AIS_SEDelegate delegateAIS_SE;
 	private static IntPtr Shop(IntPtr instance, IntPtr methodInfo) {
-		ActionInteractionShop shopAction = getManagedValue<ActionInteractionShop>(instance, false, false);
-		Patches.Shop(shopAction);
+		if (Randomization) {
+			try {
+				ActionInteractionShop shopAction = getManagedValue<ActionInteractionShop>(instance, false, false);
+				Patches.Shop(shopAction);
+			} catch (Exception e) {
+				error("shop opening patch", e);
+			}
+		}
 		return hookAIS_SE.Trampoline(instance, methodInfo);
 	}
 	
@@ -369,9 +421,15 @@ public static unsafe class Patcher {
 	private static NativeHook<OSPSDelegate> hookOSPS;
 	private static OSPSDelegate delegateOSPS;
 	private static IntPtr SendShopLocation(IntPtr instance, IntPtr shopItemData, IntPtr methodInfo) {
-		ShopItemData data = getManagedValue<ShopItemData>(shopItemData, false, false);
-		ShopScreen screen = getManagedValue<ShopScreen>(instance, false, false);
-		Patches.SendShopLocation(data, screen);
+		if (Randomization) {
+			try {
+				ShopItemData data = getManagedValue<ShopItemData>(shopItemData, false, false);
+				ShopScreen screen = getManagedValue<ShopScreen>(instance, false, false);
+				Patches.SendShopLocation(data, screen);
+			} catch (Exception e) {
+				error("shop purchase patch", e);
+			}
+		}
 		return hookOSPS.Trampoline(instance, shopItemData, methodInfo);
 	}
 	
@@ -383,7 +441,13 @@ public static unsafe class Patcher {
 	private static IntPtr ReadArchipelagoData(IntPtr instance, IntPtr saveData,
 										IntPtr databaseResetOptions, IntPtr methodInfo) {
 		IntPtr result = hookASD.Trampoline(instance, saveData, databaseResetOptions, methodInfo);
-		Patches.ReadArchipelagoData();
+		if (Randomization) {
+			try {
+				Patches.ReadArchipelagoData();
+			} catch (Exception e) {
+				error("ReadArchipelagoData", e);
+			}
+		}
 		return result;
 	}
 	
@@ -392,8 +456,14 @@ public static unsafe class Patcher {
 	private static NativeHook<AC_SEDelegate> hookAC_SE;
 	private static AC_SEDelegate delegateAC_SE;
 	private static IntPtr DetermineWhichDialogue(IntPtr instance, IntPtr methodInfo) {
-		ActionCinematic action = getManagedValue<ActionCinematic>(instance, false, false);
-		Patches.DetermineWhichDialogue(action);
+		if (Randomization) {
+			try {
+				ActionCinematic action = getManagedValue<ActionCinematic>(instance, false, false);
+				Patches.DetermineWhichDialogue(action);
+			} catch (Exception e) {
+				error("dialogue handler", e);
+			}
+		}
 		return hookAC_SE.Trampoline(instance, methodInfo);
 	}
 	
@@ -402,7 +472,13 @@ public static unsafe class Patcher {
 	private static NativeHook<SaveDelegate> hookSave;
 	private static SaveDelegate delegateSave;
 	private static IntPtr RecordItemsProcessed(IntPtr instance, IntPtr existingGame, IntPtr methodInfo) {
-		Patches.RecordItemsProcessed();
+		if (Randomization) {
+			try {
+				Patches.RecordItemsProcessed();
+			} catch (Exception e) {
+				error("RecordItemsProcessed", e);
+			}
+		}
 		return hookSave.Trampoline(instance, existingGame, methodInfo);
 	}
 	
@@ -411,8 +487,12 @@ public static unsafe class Patcher {
 	private static NativeHook<PanelDelegate> hookPanel;
 	private static PanelDelegate delegatePanel;
 	private static IntPtr GetInteractions(IntPtr instance, IntPtr methodInfo) {
-		PanelSwitcherUI ui = getManagedValue<PanelSwitcherUI>(instance, false, false);
-		Patches.GetInteractions(ui);
+		try {
+			PanelSwitcherUI ui = getManagedValue<PanelSwitcherUI>(instance, false, false);
+			Patches.GetInteractions(ui);
+		} catch (Exception e) {
+			error("Start Game button patch", e);
+		}
 		return hookPanel.Trampoline(instance, methodInfo);
 	}
 	
@@ -421,8 +501,14 @@ public static unsafe class Patcher {
 	private static NativeHook<LMIADelegate> hookLMIA;
 	private static LMIADelegate delegateLMIA;
 	private static IntPtr SetVariables(IntPtr instance, IntPtr zone, IntPtr methodInfo) {
-		string zoneString = IL2CPP.Il2CppStringToManaged(zone);
-		Patches.SetVariables(zoneString);
+		if (Randomization) {
+			try {
+				string zoneString = IL2CPP.Il2CppStringToManaged(zone);
+				Patches.SetVariables(zoneString);
+			} catch (Exception e) {
+				error("map loading patch", e);
+			}
+		}
 		return hookLMIA.Trampoline(instance, zone, methodInfo);
 	}
 	
@@ -433,12 +519,18 @@ public static unsafe class Patcher {
 	private static MBA_OMBDelegate delegateMBA_OMB;
 	private static IntPtr RecordBiomorph(IntPtr instance, IntPtr monsterData, IntPtr position,
 										IntPtr serializationDataMindBreak, IntPtr methodInfo) {
-		MonsterData monster = getManagedValue<MonsterData>(monsterData, false, false);
-		SerializationData variable = getManagedValue<SerializationData>(serializationDataMindBreak,
-			false, false);
 		IntPtr result = hookMBA_OMB.Trampoline(instance, monsterData, position,
 			serializationDataMindBreak, methodInfo);
-		Patches.RecordBiomorph(monster, variable);
+		if (Randomization) {
+			try {
+				MonsterData monster = getManagedValue<MonsterData>(monsterData, false, false);
+				SerializationData variable = getManagedValue<SerializationData>(serializationDataMindBreak,
+					false, false);
+				Patches.RecordBiomorph(monster, variable);
+			} catch (Exception e) {
+				error("MindBreakArea.OnMindBreak postfix", e);
+			}
+		}
 		return result;
 	}
 	
@@ -447,12 +539,21 @@ public static unsafe class Patcher {
 	private static NativeHook<ArsenalDelegate> hookArsenal;
 	private static ArsenalDelegate delegateArsenal;
 	private static IntPtr Arsenal(IntPtr instance, IntPtr methodInfo) {
-		BiomorphRewardDataArsenal data = getManagedValue<BiomorphRewardDataArsenal>(instance, false, false);
-		bool run = Patches.Arsenal(data);
-		if (run) {
-			return hookArsenal.Trampoline(instance, methodInfo);
+		if (Randomization) {
+			try {
+				BiomorphRewardDataArsenal data = getManagedValue<BiomorphRewardDataArsenal>(instance, false, false);
+				bool run = Patches.Arsenal(data);
+				if (run) {
+					return hookArsenal.Trampoline(instance, methodInfo);
+				} else {
+					return IntPtr.Zero;
+				}
+			} catch (Exception e) {
+				error("Apply (arsenal)", e);
+				return hookArsenal.Trampoline(instance, methodInfo);
+			}
 		} else {
-			return IntPtr.Zero;
+			return hookArsenal.Trampoline(instance, methodInfo);
 		}
 	}
 	
@@ -461,12 +562,21 @@ public static unsafe class Patcher {
 	private static NativeHook<AttackDelegate> hookAttack;
 	private static AttackDelegate delegateAttack;
 	private static IntPtr Attack(IntPtr instance, IntPtr methodInfo) {
-		BiomorphRewardDataAttack data = getManagedValue<BiomorphRewardDataAttack>(instance, false, false);
-		bool run = Patches.Attack(data);
-		if (run) {
-			return hookAttack.Trampoline(instance, methodInfo);
+		if (Randomization) {
+			try {
+				BiomorphRewardDataAttack data = getManagedValue<BiomorphRewardDataAttack>(instance, false, false);
+				bool run = Patches.Attack(data);
+				if (run) {
+					return hookAttack.Trampoline(instance, methodInfo);
+				} else {
+					return IntPtr.Zero;
+				}
+			} catch (Exception e) {
+				error("Apply (attack)", e);
+				return hookAttack.Trampoline(instance, methodInfo);
+			}
 		} else {
-			return IntPtr.Zero;
+			return hookAttack.Trampoline(instance, methodInfo);
 		}
 	}
 	
@@ -475,12 +585,21 @@ public static unsafe class Patcher {
 	private static NativeHook<ChargeDelegate> hookCharge;
 	private static ChargeDelegate delegateCharge;
 	private static IntPtr Charge(IntPtr instance, IntPtr methodInfo) {
-		BiomorphRewardDataCharge data = getManagedValue<BiomorphRewardDataCharge>(instance, false, false);
-		bool run = Patches.Charge(data);
-		if (run) {
-			return hookCharge.Trampoline(instance, methodInfo);
+		if (Randomization) {
+			try {
+				BiomorphRewardDataCharge data = getManagedValue<BiomorphRewardDataCharge>(instance, false, false);
+				bool run = Patches.Charge(data);
+				if (run) {
+					return hookCharge.Trampoline(instance, methodInfo);
+				} else {
+					return IntPtr.Zero;
+				}
+			} catch (Exception e) {
+				error("Apply (charges)", e);
+				return hookCharge.Trampoline(instance, methodInfo);
+			}
 		} else {
-			return IntPtr.Zero;
+			return hookCharge.Trampoline(instance, methodInfo);
 		}
 	}
 	
@@ -489,12 +608,21 @@ public static unsafe class Patcher {
 	private static NativeHook<ChipDelegate> hookChip;
 	private static ChipDelegate delegateChip;
 	private static IntPtr Chip(IntPtr instance, IntPtr methodInfo) {
-		BiomorphRewardDataChip data = getManagedValue<BiomorphRewardDataChip>(instance, false, false);
-		bool run = Patches.Chip(data);
-		if (run) {
-			return hookChip.Trampoline(instance, methodInfo);
+		if (Randomization) {
+			try {
+				BiomorphRewardDataChip data = getManagedValue<BiomorphRewardDataChip>(instance, false, false);
+				bool run = Patches.Chip(data);
+				if (run) {
+					return hookChip.Trampoline(instance, methodInfo);
+				} else {
+					return IntPtr.Zero;
+				}
+			} catch (Exception e) {
+				error("Apply (special)", e);
+				return hookChip.Trampoline(instance, methodInfo);
+			}
 		} else {
-			return IntPtr.Zero;
+			return hookChip.Trampoline(instance, methodInfo);
 		}
 	}
 	
@@ -503,12 +631,21 @@ public static unsafe class Patcher {
 	private static NativeHook<DefenseDelegate> hookDefense;
 	private static DefenseDelegate delegateDefense;
 	private static IntPtr Defense(IntPtr instance, IntPtr methodInfo) {
-		BiomorphRewardDataDefense data = getManagedValue<BiomorphRewardDataDefense>(instance, false, false);
-		bool run = Patches.Defense(data);
-		if (run) {
-			return hookDefense.Trampoline(instance, methodInfo);
+		if (Randomization) {
+			try {
+				BiomorphRewardDataDefense data = getManagedValue<BiomorphRewardDataDefense>(instance, false, false);
+				bool run = Patches.Defense(data);
+				if (run) {
+					return hookDefense.Trampoline(instance, methodInfo);
+				} else {
+					return IntPtr.Zero;
+				}
+			} catch (Exception e) {
+				error("Apply (defense)", e);
+				return hookDefense.Trampoline(instance, methodInfo);
+			}
 		} else {
-			return IntPtr.Zero;
+			return hookDefense.Trampoline(instance, methodInfo);
 		}
 	}
 	
@@ -519,10 +656,16 @@ public static unsafe class Patcher {
 	private static PH_OMBDelegate delegatePH_OMB;
 	private static IntPtr ResyncArsenal(IntPtr instance, IntPtr monsterData, IntPtr origin,
 										IntPtr serializationData, IntPtr methodInfo) {
-		MonsterData monster = getManagedValue<MonsterData>(monsterData, false, false);
-		SerializationData variable = getManagedValue<SerializationData>(serializationData, false, false);
 		IntPtr result = hookPH_OMB.Trampoline(instance, monsterData, origin, serializationData, methodInfo);
-		Patches.ResyncArsenal(monster, variable);
+		if (Randomization) {
+			try {
+				MonsterData monster = getManagedValue<MonsterData>(monsterData, false, false);
+				SerializationData variable = getManagedValue<SerializationData>(serializationData, false, false);
+				Patches.ResyncArsenal(monster, variable);
+			} catch (Exception e) {
+				error("ProgressHandler.OnMindBreak postfix", e);
+			}
+		}
 		return result;
 	}
 	
@@ -533,10 +676,16 @@ public static unsafe class Patcher {
 	private static LU_OBRDelegate delegateLU_OBR;
 	private static IntPtr StopExtraNotification(IntPtr instance, IntPtr monsterData,
 											IntPtr rewardUnlocked, IntPtr methodInfo) {
-		MonsterData monster = getManagedValue<MonsterData>(monsterData, false, false);
-		bool leaveRewardUnlocked = Patches.StopExtraNotification(monster);
-		if (!leaveRewardUnlocked) {
-			rewardUnlocked = (IntPtr)NativeBool.False;
+		if (Randomization) {
+			try {
+				MonsterData monster = getManagedValue<MonsterData>(monsterData, false, false);
+				bool leaveRewardUnlocked = Patches.StopExtraNotification(monster);
+				if (!leaveRewardUnlocked) {
+					rewardUnlocked = (IntPtr)NativeBool.False;
+				}
+			} catch (Exception e) {
+				error("LevelUpUI patch", e);
+			}
 		}
 		return hookLU_OBR.Trampoline(instance, monsterData, rewardUnlocked, methodInfo);
 	}
@@ -547,9 +696,19 @@ public static unsafe class Patcher {
 	private static GetSFPDelegate delegateGetSFP;
 	private static IntPtr SubstituteRandomizerFilepath(IntPtr instance, IntPtr methodInfo) {
 		IntPtr originalPathNative = hookGetSFP.Trampoline(instance, methodInfo);
-		string originalPath = IL2CPP.Il2CppStringToManaged(originalPathNative);
-		string newPath = Patches.RandomizerSave(originalPath);
-		return IL2CPP.ManagedStringToIl2Cpp(newPath);
+		try {
+			string originalPath = IL2CPP.Il2CppStringToManaged(originalPathNative);
+			string newPath;
+			if (Randomization) {
+				newPath = Patches.RandomizerSave(originalPath);
+			} else {
+				newPath = Patches.NormalSave(originalPath);
+			}
+			return IL2CPP.ManagedStringToIl2Cpp(newPath);
+		} catch (Exception e) {
+			error("save data saving patch", e);
+			return originalPathNative;
+		}
 	}
 	
 	// for InteractionUnlockAbility.Start
@@ -558,9 +717,15 @@ public static unsafe class Patcher {
 	private static IUA_SDelegate delegateIUA_S;
 	private static IntPtr AfterLoadingCapsule(IntPtr instance, IntPtr methodInfo) {
 		IntPtr result = hookIUA_S.Trampoline(instance, methodInfo);
-		InteractionUnlockAbility interaction =
-			getManagedValue<InteractionUnlockAbility>(instance, false, false);
-		Patches.AfterLoadingCapsule(interaction);
+		if (Randomization) {
+			try {
+				InteractionUnlockAbility interaction =
+					getManagedValue<InteractionUnlockAbility>(instance, false, false);
+				Patches.AfterLoadingCapsule(interaction);
+			} catch (Exception e) {
+				error("ability capsule Start patch", e);
+			}
+		}
 		return result;
 	}
 	
@@ -569,9 +734,15 @@ public static unsafe class Patcher {
 	private static NativeHook<AIUA_SEDelegate> hookAIUA_SE;
 	private static AIUA_SEDelegate delegateAIUA_SE;
 	private static IntPtr ReplaceCapsuleItem(IntPtr instance, IntPtr methodInfo) {
-		ActionInteractionUnlockAbility action =
-			getManagedValue<ActionInteractionUnlockAbility>(instance, false, false);
-		Patches.ReplaceCapsuleItem(action.Interaction);
+		if (Randomization) {
+			try {
+				ActionInteractionUnlockAbility action =
+					getManagedValue<ActionInteractionUnlockAbility>(instance, false, false);
+				Patches.ReplaceCapsuleItem(action.Interaction);
+			} catch (Exception e) {
+				error("ability capsule opening patch", e);
+			}
+		}
 		return hookAIUA_SE.Trampoline(instance, methodInfo);
 	}
 
@@ -580,9 +751,17 @@ public static unsafe class Patcher {
 	private static NativeHook<LoadDelegate> hookLoad;
 	private static LoadDelegate delegateLoad;
 	private static IntPtr ChangeLoadedFilepath(IntPtr instance, IntPtr methodInfo) {
-		WindowsSaveData._CoroutineLoad_d__25 loadEnumerator =
-			getManagedValue<WindowsSaveData._CoroutineLoad_d__25>(instance, false, false);
-		loadEnumerator.filepath = Patches.RandomizerSave(loadEnumerator.filepath);
+		try {
+			WindowsSaveData._CoroutineLoad_d__25 loadEnumerator =
+				getManagedValue<WindowsSaveData._CoroutineLoad_d__25>(instance, false, false);
+			if (Randomization) {
+				loadEnumerator.filepath = Patches.RandomizerSave(loadEnumerator.filepath);
+			} else {
+				loadEnumerator.filepath = Patches.NormalSave(loadEnumerator.filepath);
+			}
+		} catch (Exception e) {
+			error("save data loading patch", e);
+		}
 		return hookLoad.Trampoline(instance, methodInfo);
 	}
 	
@@ -591,8 +770,14 @@ public static unsafe class Patcher {
 	private static NativeHook<ChestDelegate> hookChest;
 	private static ChestDelegate delegateChest;
 	private static IntPtr ChestReward(IntPtr instance, IntPtr methodInfo) {
-		ActionAIDestructible chest = getManagedValue<ActionAIDestructible>(instance, false, false);
-		Patches.ChestReward(chest);
+		if (Randomization) {
+			try {
+				ActionAIDestructible chest = getManagedValue<ActionAIDestructible>(instance, false, false);
+				Patches.ChestReward(chest);
+			} catch (Exception e) {
+				error("chest opening patch", e);
+			}
+		}
 		return hookChest.Trampoline(instance, methodInfo);
 	}
 	
@@ -602,8 +787,12 @@ public static unsafe class Patcher {
 	private static IF_OSDelegate delegateIF_OS;
 	private static IntPtr ActivateCursors(IntPtr instance, IntPtr eventData, IntPtr methodInfo) {
 		IntPtr result = hookIF_OS.Trampoline(instance, eventData, methodInfo);
-		TMP_InputField input = getManagedValue<TMP_InputField>(instance, false, false);
-		Menu.ManageCursors(input, true);
+		try {
+			TMP_InputField input = getManagedValue<TMP_InputField>(instance, false, false);
+			Menu.ManageCursors(input, true);
+		} catch (Exception e) {
+			error("input field OnSelect patch", e);
+		}
 		return result;
 	}
 	
@@ -613,8 +802,12 @@ public static unsafe class Patcher {
 	private static IF_ODDelegate delegateIF_OD;
 	private static IntPtr DeactivateCursors(IntPtr instance, IntPtr eventData, IntPtr methodInfo) {
 		IntPtr result = hookIF_OD.Trampoline(instance, eventData, methodInfo);
-		TMP_InputField input = getManagedValue<TMP_InputField>(instance, false, false);
-		Menu.ManageCursors(input, false);
+		try {
+			TMP_InputField input = getManagedValue<TMP_InputField>(instance, false, false);
+			Menu.ManageCursors(input, false);
+		} catch (Exception e) {
+			error("input field OnDeselect patch", e);
+		}
 		return result;
 	}
 	
@@ -624,7 +817,11 @@ public static unsafe class Patcher {
 	private static TS_ADelegate delegateTS_A;
 	private static IntPtr MakeArchipelagoMenu(IntPtr instance, IntPtr methodInfo) {
 		IntPtr result = hookTS_A.Trampoline(instance, methodInfo);
-		Menu.MakeMenu();
+		try {
+			Menu.MakeMenu();
+		} catch (Exception e) {
+			error("MakeArchipelagoMenu", e);
+		}
 		return result;
 	}
 	
@@ -897,7 +1094,12 @@ public static class Patches {
 		}
 		Biomorphs.CreateFreeBiomorphs();
 		Biomorphs.ShouldApplyLoadedBiomorphRewards = true;
+		if (SessionTools.CheckConnection() && Menu.ConnectionInfoHasChanged()) {
+			SessionTools.Session.Socket.DisconnectAsync().Wait(5000);
+		}
 		if (!SessionTools.CheckConnection()) {
+			Menu.SaveConnectionInfo();
+			SessionTools.CreateSession();
 			SessionTools.Connect();
 		}
 		SessionTools.FirstConnectionAttempt = true;
@@ -976,8 +1178,17 @@ public static class Patches {
 		if (__instance.name != "Start Game Button") {
 			return;
 		}
-		swapToRandomizerSaves();
-		if (ItemGiver.APItemData != null) {
+		GameObject originPanel = __instance.gameObject.transform.parent.parent.gameObject;
+		if (originPanel == Menu.APMenuPanel) {
+			Patcher.Randomization = true;
+			log("Loading randomizer saves");
+		} else {
+			Patcher.Randomization = false;
+			log("Loading normal saves");
+		}
+		__instance._PanelToOpen.GetComponent<MenuSubButtonHandler>()._PanelToOpen = originPanel;
+		swapSaves();
+		if (ItemGiver.APItemData != null || !Patcher.Randomization) {
 			return;
 		}
 		ItemGiver.MakeAPInteraction();
@@ -985,20 +1196,21 @@ public static class Patches {
 		LocationFinder.FillLocationDictionary();
 	}
 	
-	private static void swapToRandomizerSaves() {
+	private static void swapSaves() {
 		for (int i = 1; i <= 3; i++) {
 			System.Reflection.PropertyInfo filepath = typeof(WindowsSaveData).GetProperty(
 				"_AutoSave" + i.ToString() + "Filepath");
 			if (filepath != null) {
-				filepath.SetValue(null, RandomizerSave((string)filepath.GetValue(null)));
+				if (Patcher.Randomization) {
+					filepath.SetValue(null, RandomizerSave((string)filepath.GetValue(null)));
+				} else {
+					filepath.SetValue(null, NormalSave((string)filepath.GetValue(null)));
+				}
 			} else {
 				log("Filepath property not found for save slot " + i.ToString());
 				continue;
 			}
-			
-			string pathToGO = "/UI Manager/Title Screen/Canvas/Game Selection Panel" +
-				"/Panel_Pivot/Save Slot " + i.ToString() +"/Game Button";
-			SaveSlotUI uiBehaviour = GameObject.Find(pathToGO).GetComponent<SaveSlotUI>();
+			SaveSlotUI uiBehaviour = Menu.GetSaveSlotUI(i);
 			Action<GameData> onRequest = uiBehaviour.OnRequestGameData;
 			SaveHandler.RequestGameData(i, onRequest);
 		}
@@ -1013,7 +1225,6 @@ public static class Patches {
 		}
 	}
 	
-	// not used currently but probably will be once I implement connection UI
 	public static string NormalSave(string randomizerSave) {
 		if (randomizerSave.Contains("randomizer_")) {
 			return randomizerSave.Remove(randomizerSave.Length - 20, 11);

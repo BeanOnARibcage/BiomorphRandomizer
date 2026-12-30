@@ -40,6 +40,8 @@ public static class SessionTools {
 		}
 		result = Session.TryConnectAndLogin("BIOMORPH", slotname, ItemsHandlingFlags.AllItems,
 			password: password);
+		// own items are necessary in case of a location being checked without scouts, or if I implement
+		// the semi-local own items option
 		if (result.Successful) {
 			Melon<Randomizer>.Logger.Msg("Connection successful");
 			ItemGiver.BruisersReceived = false;
