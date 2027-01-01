@@ -291,12 +291,21 @@ public static unsafe class Patcher {
 	private static NativeHook<API_SEDelegate> hookAPI_SE;
 	private static API_SEDelegate delegateAPI_SE;
 	private static IntPtr PickItem(IntPtr instance, IntPtr methodInfo) {
-		ActionPickItem action = getManagedValue<ActionPickItem>(instance, false, false);
-		bool run = Patches.PickItem(action);
-		if (run) {
-			return hookAPI_SE.Trampoline(instance, methodInfo);
+		if (Randomization) {
+			try {
+				ActionPickItem action = getManagedValue<ActionPickItem>(instance, false, false);
+				bool run = Patches.PickItem(action);
+				if (run) {
+					return hookAPI_SE.Trampoline(instance, methodInfo);
+				} else {
+					return IntPtr.Zero;
+				}
+			} catch (Exception e) {
+				error("ActionPickItem patch", e);
+				return hookAPI_SE.Trampoline(instance, methodInfo);
+			}
 		} else {
-			return IntPtr.Zero;
+			return hookAPI_SE.Trampoline(instance, methodInfo);
 		}
 	}
 	
